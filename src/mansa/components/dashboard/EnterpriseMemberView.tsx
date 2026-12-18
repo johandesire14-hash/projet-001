@@ -3588,7 +3588,7 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
                 <div className="max-w-4xl space-y-6 animate-in fade-in duration-150">
                   <div className="rounded-2xl border border-white/[0.08] bg-[#111318] p-6 flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
                     <div className="space-y-1 text-center sm:text-left">
-                      {currentSub.rating !== undefined && (
+                      {typeof currentSub.rating === "number" && Number.isFinite(currentSub.rating) && (
                         <div className="flex items-center justify-center gap-2 text-4xl font-extrabold tracking-tight text-white sm:justify-start">
                           <span>{currentSub.rating.toFixed(1)}</span>
                           <Star className="size-6 fill-amber-400 text-amber-400" />
