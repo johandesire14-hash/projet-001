@@ -278,14 +278,17 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
   const [isMobileCompanyNavOpen, setIsMobileCompanyNavOpen] = useState(false);
 
   // Dynamic access state based on user's active apps & subscriptions
+  const normalizedSubscriptionIncludedApps = Array.isArray(subscription.includedApps)
+    ? subscription.includedApps.filter((app): app is string => typeof app === "string")
+    : ["dashboard", "support"];
   const [currentIncludedApps, setCurrentIncludedApps] = useState<string[]>(
-    subscription.includedApps || ["dashboard", "support"],
+    normalizedSubscriptionIncludedApps,
   );
 
   const isInitiallyPaid =
     subscription.hasPaidOffer !== undefined
       ? Boolean(subscription.hasPaidOffer)
-      : (subscription.includedApps || []).some((a) =>
+      : normalizedSubscriptionIncludedApps.some((a) =>
           ["telegram", "discord", "cours", "vip"].some((kw) => a.toLowerCase().includes(kw)),
         );
 
@@ -295,11 +298,11 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
   );
 
   React.useEffect(() => {
-    setCurrentIncludedApps(subscription.includedApps || ["dashboard", "support"]);
+    setCurrentIncludedApps(normalizedSubscriptionIncludedApps);
     const isPaid =
       subscription.hasPaidOffer !== undefined
         ? Boolean(subscription.hasPaidOffer)
-        : (subscription.includedApps || []).some((a) =>
+        : normalizedSubscriptionIncludedApps.some((a) =>
             ["telegram", "discord", "cours", "vip"].some((kw) => a.toLowerCase().includes(kw)),
           );
     setHasPaidOffer(isPaid);
