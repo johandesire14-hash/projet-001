@@ -256,6 +256,11 @@ type DashboardPrivateConversation = Omit<PrivateConversation, "messages"> & {
   messages: DashboardPrivateMessage[];
 };
 
+const normalizeIncludedApps = (apps: unknown): string[] =>
+  Array.isArray(apps)
+    ? apps.filter((app): app is string => typeof app === "string").map((app) => app.trim()).filter(Boolean)
+    : [];
+
 const normalizePrivateConversation = (
   conversation: PrivateConversation,
   currentUserId: string | undefined,
@@ -1453,7 +1458,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               visibility:
                 p.status === "paused" ? "Caché" : p.status === "draft" ? "Caché" : "Visible",
               discoverStatus: "Répertorié sur Mansa",
-              includedApps: p.apps && p.apps.length > 0 ? p.apps : ["Communauté VIP Mansa"],
+              includedApps: normalizeIncludedApps(p.apps).length
+                ? normalizeIncludedApps(p.apps)
+                : ["Communauté VIP Mansa"],
               conversionRate: p.conversionRate || "0%",
               totalRevenue: `${revenueNumber} ${pCurrency}`,
               activeUsers: p.membersCount || 0,
@@ -1701,9 +1708,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       Array.from(
         new Set(
           contextProducts
-            .flatMap((product) => product.includedApps || [])
-            .map((app) => app.trim())
-            .filter(Boolean),
+            .flatMap((product) => normalizeIncludedApps(product.includedApps)),
         ),
       ).sort((a, b) => a.localeCompare(b, lang === "fr" ? "fr" : "en")),
     [contextProducts, lang],
@@ -3862,9 +3867,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
                               {/* Applications incluses */}
                               <td className="py-4 px-4">
-                                {(product.includedApps || []).length > 0 ? (
+                                {normalizeIncludedApps(product.includedApps).length > 0 ? (
                                   <div className="flex max-w-[260px] flex-wrap items-center gap-1 pl-1">
-                                    {product.includedApps.map((app, appIndex) => {
+                                    {normalizeIncludedApps(product.includedApps).map((app, appIndex) => {
                                       const normalizedApp = app.toLowerCase();
                                       const appIcon = normalizedApp.includes("telegram") ? (
                                         <TelegramIcon className="size-3.5 shrink-0" />
