@@ -9,3 +9,4 @@
 - Sur la communauté « Hustler flow », ne rendre le conteneur de bannière que si une bannière existe ; sans bannière, aucun espace ou placeholder ne doit rester et l’accès à la modale de personnalisation doit rester disponible.
 - Ne rendre l’onglet et la section « Avis » que lorsqu’au moins un avis existe, sans état vide ni séparateur résiduel.
 - Préserver la charte Mansa existante : fonds sombres, bordures uniformes, vert actif `#00C805` et aucun compteur numérique ajouté.
+- Ne jamais produire de diagnostic rapide, spéculatif ou hors sujet ; vérifier le parcours exact qui échoue et distinguer le chargement initial de la page des onglets ou fonctionnalités secondaires avant toute conclusion.
