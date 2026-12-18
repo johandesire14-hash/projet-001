@@ -21,6 +21,7 @@ import {
   Ban,
   StickyNote,
   Send,
+  Plus,
 } from "lucide-react";
 import { ConfirmActionModal } from "../common/ConfirmActionModal";
 import { ModalOverlay } from "../common/ModalOverlay";
@@ -76,6 +77,11 @@ interface CustomersViewProps {
   activeCompanyName?: string;
 }
 
+const safeText = (value: unknown, fallback = ""): string =>
+  typeof value === "string" ? value : fallback;
+
+const normalizeEmail = (value: unknown): string => safeText(value).trim().toLowerCase();
+
 export const CustomersView: React.FC<CustomersViewProps> = ({
   lang = "fr",
   activeCompanyId,
@@ -108,20 +114,23 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     const mapSupabaseMember = (
       member: Awaited<ReturnType<typeof fetchCreatorCommunityMembers>>[number],
     ): CustomerMember => {
-      const initials = (member.name || "MB")
+      const memberName = safeText(member.name, "MB");
+      const memberEmail = safeText(member.email, "Membre");
+      const offers = Array.isArray(member.offers) ? member.offers : [];
+      const initials = memberName
         .split(" ")
         .map((part) => part[0])
         .join("")
         .slice(0, 2)
         .toUpperCase();
-      const offerNames = member.offers.map((offer) => offer.title);
-      const offerPrices = member.offers.map((offer) => offer.priceDisplay);
+      const offerNames = offers.map((offer) => safeText(offer?.title)).filter(Boolean);
+      const offerPrices = offers.map((offer) => safeText(offer?.priceDisplay)).filter(Boolean);
       return {
         id: `supabase-member-${member.memberId}`,
         memberId: member.memberId,
         communityId: member.communityId,
-        name: member.name,
-        email: member.email,
+        name: memberName,
+        email: memberEmail,
         avatar: initials,
         productTitle: offerNames.length > 0 ? offerNames.join(", ") : "Adhésion communauté",
         plan: offerPrices.length > 0 ? offerPrices.join(" · ") : "Accès membre",
@@ -136,10 +145,10 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     };
     const refreshCustomers = () => {
       const supabaseByEmail = new Map(
-        supabaseMembers.map((customer) => [customer.email.trim().toLowerCase(), customer]),
+        supabaseMembers.map((customer) => [normalizeEmail(customer.email), customer]),
       );
       const mergedRemote = remoteCustomers.map((customer) => {
-        const serverMember = supabaseByEmail.get(customer.email.trim().toLowerCase());
+        const serverMember = supabaseByEmail.get(normalizeEmail(customer.email));
         return serverMember
           ? {
               ...customer,
@@ -152,15 +161,15 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
           : customer;
       });
       const knownEmails = new Set(
-        mergedRemote.map((customer) => customer.email.trim().toLowerCase()),
+        mergedRemote.map((customer) => normalizeEmail(customer.email)),
       );
       const localMembers: CustomerMember[] = getLocalCompanyMembers(
         activeCompanyId,
         activeCompanyName,
       )
         .map((member) => {
-          const email = member.email || member.memberId;
-          const displayName = member.name || email;
+          const email = safeText(member.email || member.memberId, "Membre");
+          const displayName = safeText(member.name, email);
           const joinedDate = member.joinedAt
             ? new Date(member.joinedAt).toLocaleDateString("fr-FR")
             : new Date().toLocaleDateString("fr-FR");
@@ -186,9 +195,9 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
             status: "active",
           };
         })
-        .filter((member) => !knownEmails.has(member.email.trim().toLowerCase()));
+        .filter((member) => !knownEmails.has(normalizeEmail(member.email)));
       const serverOnlyMembers = supabaseMembers.filter(
-        (member) => !knownEmails.has(member.email.trim().toLowerCase()),
+        (member) => !knownEmails.has(normalizeEmail(member.email)),
       );
       setCustomers([...mergedRemote, ...serverOnlyMembers, ...localMembers]);
     };
@@ -207,7 +216,9 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
       creatorKey,
       (dbCusts) => {
         remoteCustomers = dbCusts.map((c) => {
-          const initials = (c.name || "MB")
+          const customerName = safeText(c.name, "MB");
+          const customerEmail = safeText(c.email, "Membre");
+          const initials = customerName
             .split(" ")
             .map((n) => n[0])
             .join("")
@@ -216,8 +227,8 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
           return {
             id: c.id,
             memberId: c.memberId || c.userId,
-            name: c.name,
-            email: c.email,
+            name: customerName,
+            email: customerEmail,
             avatar: initials,
             discordUsername: c.discordUsername || "",
             productTitle: c.productName || "Accès Mansa",
@@ -259,10 +270,12 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
 
   const filtered = customers.filter((c) => {
     const matchesStatus = statusFilter === "all" || c.status === statusFilter;
+    const name = safeText(c.name).toLowerCase();
+    const email = normalizeEmail(c.email);
+    const discordUsername = safeText(c.discordUsername).toLowerCase();
+    const query = searchQuery.toLowerCase();
     const matchesSearch =
-      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (c.discordUsername && c.discordUsername.toLowerCase().includes(searchQuery.toLowerCase()));
+      name.includes(query) || email.includes(query) || discordUsername.includes(query);
     return matchesStatus && matchesSearch;
   });
 
