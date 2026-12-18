@@ -583,6 +583,12 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
   const [companyTab, setCompanyTab] = useState<"accueil" | "produits" | "avis">("accueil");
   const hasCompanyReviews = (currentSub.reviewsCount ?? 0) > 0;
 
+  React.useEffect(() => {
+    if (!hasCompanyReviews && companyTab === "avis") {
+      setCompanyTab("accueil");
+    }
+  }, [companyTab, hasCompanyReviews]);
+
   // Security Check: ONLY the true creator owner of this company can modify its branding, post news, and manage apps
   const isCompanyOwner = React.useMemo(() => {
     // 1. Direct owner check if ownerId or creatorEmail is attached to subscription
