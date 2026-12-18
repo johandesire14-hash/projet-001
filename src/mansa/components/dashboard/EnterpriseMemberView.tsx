@@ -579,8 +579,9 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
   const isEbookUnlocked = authorizedEbooks.length > 0;
   const isCourseUnlocked = authorizedCourses.length > 0;
 
-  // Company internal tabs: "Accueil" (default & active with blue underline indicator), "Produits", "Avis"
+  // Company internal tabs: "Accueil" (default), "Produits", "Avis" when reviews exist.
   const [companyTab, setCompanyTab] = useState<"accueil" | "produits" | "avis">("accueil");
+  const hasCompanyReviews = (currentSub.reviewsCount ?? 0) > 0;
 
   // Security Check: ONLY the true creator owner of this company can modify its branding, post news, and manage apps
   const isCompanyOwner = React.useMemo(() => {
@@ -2936,48 +2937,48 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
                   )}
                   <h1 className="text-base font-semibold text-white">Accueil</h1>
                 </div>
-                <div
-                  className={`relative w-full ${currentSub.companyBanner ? "h-44 sm:h-64 md:h-72 lg:h-80" : "h-16"} overflow-hidden select-none group`}
-                >
-                  <ProfileImage
-                    src={currentSub.companyBanner}
-                    alt={`Bannière ${currentSub.companyName}`}
-                    className="w-full h-full object-cover object-center"
-                  />
-                  {/* Subtle gradient vignette to seamlessly transition to the dark canvas */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0b0d] via-[#0a0b0d]/30 to-transparent pointer-events-none" />
-                  {canManageCompany && (
-                    <button
-                      type="button"
-                      onClick={() => setIsBrandingModalOpen(true)}
-                      className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none"
-                      aria-label="Modifier la bannière de l’entreprise"
+                {currentSub.companyBanner && (
+                  <div className="relative w-full h-44 sm:h-64 md:h-72 lg:h-80 overflow-hidden select-none group">
+                    <ProfileImage
+                      src={currentSub.companyBanner}
+                      alt={`Bannière ${currentSub.companyName}`}
+                      className="w-full h-full object-cover object-center"
                     />
-                  )}
-
-                  {/* Bouton de configuration de la bannière */}
-                  <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+                    {/* Subtle gradient vignette to seamlessly transition to the dark canvas */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0b0d] via-[#0a0b0d]/30 to-transparent pointer-events-none" />
                     {canManageCompany && (
                       <button
+                        type="button"
                         onClick={() => setIsBrandingModalOpen(true)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-lg transition-all cursor-pointer active:scale-95"
-                        title="Modifier la bannière et la photo de profil de l'entreprise"
-                      >
-                        <Camera className="size-3.5 text-[#00C805]" />
-                        <span className="hidden sm:inline">Configurer la bannière & logo</span>
-                        <span className="sm:hidden">Bannière</span>
-                      </button>
+                        className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none"
+                        aria-label="Modifier la bannière de l’entreprise"
+                      />
+                    )}
+
+                    {/* Bouton de configuration de la bannière */}
+                    <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+                      {canManageCompany && (
+                        <button
+                          onClick={() => setIsBrandingModalOpen(true)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-lg transition-all cursor-pointer active:scale-95"
+                          title="Modifier la bannière et la photo de profil de l'entreprise"
+                        >
+                          <Camera className="size-3.5 text-[#00C805]" />
+                          <span className="hidden sm:inline">Configurer la bannière & logo</span>
+                          <span className="sm:hidden">Bannière</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Toast for profile link sharing */}
+                    {copiedProfileShare && (
+                      <div className="absolute top-14 right-3 z-20 px-3.5 py-2 rounded-xl bg-[#14151a] border border-[#00C805]/30 text-[#00C805] text-xs font-semibold flex items-center gap-2 shadow-xl animate-in fade-in slide-in-from-top-2">
+                        <Check className="size-3.5 text-[#00C805]" />
+                        <span>Lien copié !</span>
+                      </div>
                     )}
                   </div>
-
-                  {/* Toast for profile link sharing */}
-                  {copiedProfileShare && (
-                    <div className="absolute top-14 right-3 z-20 px-3.5 py-2 rounded-xl bg-[#14151a] border border-[#00C805]/30 text-[#00C805] text-xs font-semibold flex items-center gap-2 shadow-xl animate-in fade-in slide-in-from-top-2">
-                      <Check className="size-3.5 text-[#00C805]" />
-                      <span>Lien copié !</span>
-                    </div>
-                  )}
-                </div>
+                )}
 
                 {/* 2. BLOC D'INFORMATIONS */}
                 <div className="px-4 sm:px-8 lg:px-10 relative">
@@ -3032,6 +3033,18 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
                           className="px-4 py-2.5 rounded-xl bg-[#00C805] hover:bg-[#00C805] active:scale-[0.98] text-black text-xs font-bold tracking-wide transition-all cursor-pointer shadow-md shadow-[#00C805]/20"
                         >
                           Rejoindre
+                        </button>
+                      )}
+
+                      {!currentSub.companyBanner && canManageCompany && (
+                        <button
+                          type="button"
+                          onClick={() => setIsBrandingModalOpen(true)}
+                          className="flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-white text-xs font-semibold transition-all cursor-pointer"
+                          title="Ajouter ou modifier la bannière et la photo de profil de l'entreprise"
+                        >
+                          <Camera className="size-3.5 text-[#00C805]" />
+                          <span>Bannière</span>
                         </button>
                       )}
 
@@ -3173,16 +3186,18 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
                   <span>Produits</span>
                 </button>
 
-                {/* Onglet Avis */}
-                <button
-                  role="tab"
-                  aria-selected={companyTab === "avis"}
-                  onClick={() => setCompanyTab("avis")}
-                  className={`mansa-tab-trigger text-sm transition-all cursor-pointer ${companyTab === "avis" ? "font-bold" : ""}`}
-                >
-                  <Star className="size-4 text-amber-400 fill-amber-400/20" />
-                  <span>Avis</span>
-                </button>
+                {/* Onglet Avis uniquement lorsqu'au moins un avis existe */}
+                {hasCompanyReviews && (
+                  <button
+                    role="tab"
+                    aria-selected={companyTab === "avis"}
+                    onClick={() => setCompanyTab("avis")}
+                    className={`mansa-tab-trigger text-sm transition-all cursor-pointer ${companyTab === "avis" ? "font-bold" : ""}`}
+                  >
+                    <Star className="size-4 text-amber-400 fill-amber-400/20" />
+                    <span>Avis</span>
+                  </button>
+                )}
               </nav>
             </div>
 
@@ -3563,31 +3578,19 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
               )}
 
               {/* VUE CONTENU : ONGLET AVIS */}
-              {companyTab === "avis" && (
+              {companyTab === "avis" && hasCompanyReviews && (
                 <div className="max-w-4xl space-y-6 animate-in fade-in duration-150">
-                  {currentSub.rating !== undefined && (currentSub.reviewsCount || 0) > 0 ? (
-                    <div className="rounded-2xl border border-white/[0.08] bg-[#111318] p-6 flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
-                      <div className="space-y-1 text-center sm:text-left">
+                  <div className="rounded-2xl border border-white/[0.08] bg-[#111318] p-6 flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
+                    <div className="space-y-1 text-center sm:text-left">
+                      {currentSub.rating !== undefined && (
                         <div className="flex items-center justify-center gap-2 text-4xl font-extrabold tracking-tight text-white sm:justify-start">
                           <span>{currentSub.rating.toFixed(1)}</span>
                           <Star className="size-6 fill-amber-400 text-amber-400" />
                         </div>
-                        <p className="text-xs text-zinc-400">
-                          Basé sur {currentSub.reviewsCount} avis vérifiés
-                        </p>
-                      </div>
+                      )}
+                      <p className="text-xs text-zinc-400">Avis vérifiés</p>
                     </div>
-                  ) : (
-                    <div className="rounded-2xl border border-white/[0.08] bg-[#111318] p-8 text-center">
-                      <Star className="mx-auto size-8 text-zinc-600" />
-                      <p className="mt-3 text-sm font-semibold text-white">
-                        Aucun avis pour le moment
-                      </p>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        Les avis réels des membres apparaîtront ici.
-                      </p>
-                    </div>
-                  )}
+                  </div>
                 </div>
               )}
             </div>
