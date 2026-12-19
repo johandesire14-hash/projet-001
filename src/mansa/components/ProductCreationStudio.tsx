@@ -28,6 +28,7 @@ import {
   MessageCircle,
   FileCheck,
   ExternalLink,
+  ArrowLeft,
   Bot,
   Star,
   Zap,
@@ -200,6 +201,9 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
 
   // View mode switcher: desktop / mobile / member
   const [viewMode, setViewMode] = useState<"desktop" | "mobile" | "member">("desktop");
+
+  // Mobile workspace switcher. Both views continue to use the same form state.
+  const [mobileWorkspaceView, setMobileWorkspaceView] = useState<"form" | "preview">("form");
 
   // Preview write / preview tab state for description editor
   const [descTab, setDescTab] = useState<"write" | "preview">("write");
@@ -552,24 +556,14 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
   };
 
   // FAQs (Fully editable from the preview & form)
-  const [faqs, setFaqs] = useState<FaqItem[]>(
-    initialData?.faqs || [
-      {
-        id: "faq-1",
-        q: "Comment puis-je accéder à mon contenu après l'achat ?",
-        a: "Dès la confirmation du paiement, vous recevez un accès immédiat avec invitations automatiques Discord & Telegram et vos fichiers sécurisés.",
-      },
-      {
-        id: "faq-2",
-        q: "Quels sont les moyens de paiement acceptés ?",
-        a: "Cartes bancaires (Visa, Mastercard), Apple Pay, Google Pay ainsi que Mobile Money (Orange Money, Wave, MTN, Moov) selon votre pays.",
-      },
-    ],
-  );
-  const [expandedFaqId, setExpandedFaqId] = useState<string | null>("faq-1");
-  const [isAddingFaq, setIsAddingFaq] = useState(false);
+  const [faqs, setFaqs] = useState<FaqItem[]>(initialData?.faqs || []);
+  const [expandedFaqId, setExpandedFaqId] = useState<string | null>(initialData?.faqs?.[0]?.id || null);
+  const [isAddingFaq, setIsAddingFaq] = useState(!(initialData?.faqs?.length));
   const [newFaqQ, setNewFaqQ] = useState("");
   const [newFaqA, setNewFaqA] = useState("");
+  const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
+  const [editingFaqQ, setEditingFaqQ] = useState("");
+  const [editingFaqA, setEditingFaqA] = useState("");
 
   // Configuration Bot & Communauté : aucune fausse présélection par défaut
   const [communityConfig, setCommunityConfig] = useState<CreatorCommunityConfig>(
@@ -686,6 +680,30 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
 
   const handleRemoveFaq = (id: string) => {
     setFaqs(faqs.filter((f) => f.id !== id));
+    if (editingFaqId === id) setEditingFaqId(null);
+  };
+
+  const handleStartFaqEdit = (faq: FaqItem) => {
+    setEditingFaqId(faq.id);
+    setEditingFaqQ(faq.q);
+    setEditingFaqA(faq.a);
+  };
+
+  const handleSaveFaqEdit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!editingFaqId || !editingFaqQ.trim()) return;
+    setFaqs((currentFaqs) =>
+      currentFaqs.map((faq) =>
+        faq.id === editingFaqId
+          ? {
+              ...faq,
+              q: editingFaqQ.trim(),
+              a: editingFaqA.trim() || "Consultez notre support pour toute question.",
+            }
+          : faq,
+      ),
+    );
+    setEditingFaqId(null);
   };
 
   // Add pricing option
@@ -805,100 +823,61 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
   return (
     <div className="mansa-viewport mansa-safe-bottom fixed inset-0 z-50 flex flex-col bg-[#0b0c0e] text-[#eeeeee] font-sans antialiased overflow-hidden selection:bg-[#00C805]/30 selection:text-[#00C805]">
       {/* 1. TOP HEADER BAR */}
-      <header className="flex h-14 w-full shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#0f1013] px-4 sm:px-6">
-        {/* Left: Close & Back */}
+      <header className="flex h-14 w-full shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#111214] px-3 sm:px-6">
+        {/* Left: Back & title */}
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="flex size-8 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             title="Fermer"
           >
-            <X className="size-5" />
+            <ArrowLeft className="size-5" />
           </button>
-          <span className="text-sm font-bold text-white">
+          <span className="truncate text-sm font-bold text-white">
             {initialData?.id ? "Modifier le produit" : "Ajouter un produit"}
           </span>
         </div>
 
-        {/* Center: Device Switcher */}
-        <div className="mansa-tab-list hidden items-center border border-white/10 p-1 text-xs sm:flex">
-          <button
-            type="button"
-            aria-pressed={viewMode === "desktop"}
-            onClick={() => setViewMode("desktop")}
-            className={`mansa-tab-trigger flex items-center gap-1.5 px-3 py-1 font-semibold transition-all cursor-pointer ${
-              viewMode === "desktop"
-                ? "bg-[#00C805] text-[#080A09] shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            <Monitor className="size-3.5" />
-            <span>Bureau</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={viewMode === "mobile"}
-            onClick={() => setViewMode("mobile")}
-            className={`mansa-tab-trigger flex items-center gap-1.5 px-3 py-1 font-semibold transition-all cursor-pointer ${
-              viewMode === "mobile"
-                ? "bg-[#00C805] text-[#080A09] shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            <Smartphone className="size-3.5" />
-            <span>Mobile</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={viewMode === "member"}
-            onClick={() => setViewMode("member")}
-            className={`mansa-tab-trigger flex items-center gap-1.5 px-3 py-1 font-semibold transition-all cursor-pointer ${
-              viewMode === "member"
-                ? "bg-[#00C805] text-[#080A09] shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            <Users className="size-3.5" />
-            <span>Vue membre</span>
-          </button>
-        </div>
-
-        {/* Right: Currency Indicator & Save Button */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-300">
-            <span className="hidden sm:inline text-zinc-400 font-mono text-[11px]">Devise :</span>
-            {selectedCompanyCurrency ? (
-              <span
-                className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white"
-                title={`Devise principale de ${selectedCompany?.name || "la communauté"}`}
-              >
-                {SUPPORTED_CURRENCIES[selectedCompanyCurrency].symbol} ({selectedCompanyCurrency})
-              </span>
-            ) : (
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white">
-                {SUPPORTED_CURRENCIES[currentCurrency].symbol} ({currentCurrency})
-              </span>
-            )}
-          </div>
-
+        {/* Right: Primary action */}
+        <div className="shrink-0">
           <button
             onClick={handleFinalSubmit}
-            className="ui-btn-primary text-xs px-4 py-2 font-bold cursor-pointer flex items-center gap-1.5 shadow-lg"
+            className="ui-btn-primary rounded-2xl px-3.5 py-2 text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-lg sm:px-4"
           >
             <Check className="size-3.5" />
-            <span>{initialData?.id ? "Enregistrer les modifications" : "Créer un produit"}</span>
+            <span className="sm:hidden">Créer</span>
+            <span className="hidden sm:inline">
+              {initialData?.id ? "Enregistrer les modifications" : "Créer un produit"}
+            </span>
           </button>
         </div>
       </header>
 
-      {/* 2. WORKSPACE: vertical flow on mobile, split columns on desktop */}
-      <div className="flex flex-1 min-h-0 flex-col overflow-y-auto overflow-x-hidden sm:flex-row sm:overflow-hidden">
+      {/* 2. WORKSPACE: one view at a time on mobile, split columns on desktop */}
+      <div className="flex flex-1 min-h-0 flex-col overflow-hidden sm:flex-row">
+        {/* Mobile workspace switcher stays above both views. */}
+        <div className="mansa-tab-list flex shrink-0 items-center border-b border-white/10 bg-[#111214] p-2 sm:hidden">
+          <button
+            type="button"
+            aria-pressed={mobileWorkspaceView === "form"}
+            onClick={() => setMobileWorkspaceView("form")}
+            className={`mansa-tab-trigger flex flex-1 items-center justify-center px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer ${mobileWorkspaceView === "form" ? "bg-[#00C805] text-[#050505] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
+          >
+            Formulaire
+          </button>
+          <button
+            type="button"
+            aria-pressed={mobileWorkspaceView === "preview"}
+            onClick={() => setMobileWorkspaceView("preview")}
+            className={`mansa-tab-trigger flex flex-1 items-center justify-center px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer ${mobileWorkspaceView === "preview" ? "bg-[#00C805] text-[#050505] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
+          >
+            Aperçu
+          </button>
+        </div>
         {/* ========================================================================= */}
         {/* LEFT COLUMN: EDIT PRODUCT DETAILS                                         */}
         {/* ========================================================================= */}
-        <div className="flex w-full shrink-0 flex-col justify-between space-y-6 border-b border-white/[0.08] bg-[#0c0d10] p-5 sm:w-[420px] sm:border-b-0 sm:border-r md:w-[460px] sm:overflow-y-auto">
+        <div className={`${mobileWorkspaceView === "preview" ? "hidden" : "flex"} w-full min-h-0 flex-1 shrink-0 flex-col justify-between space-y-6 overflow-y-auto border-b border-white/[0.08] bg-[#0c0d10] p-5 sm:flex-none sm:w-[420px] sm:border-b-0 sm:border-r md:w-[460px]`}>
           <div className="space-y-6">
             {/* SECTION: DÉTAILS DU PRODUIT */}
             <div className="space-y-4">
@@ -1246,20 +1225,79 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
                 {faqs.map((f) => (
                   <div
                     key={f.id}
-                    className="p-3 rounded-xl bg-[#161820] border border-white/10 text-xs space-y-1"
+                    className="rounded-2xl border border-white/10 bg-[#161820] p-3 text-xs space-y-2"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-white">{f.q}</span>
-                      <button
-                        onClick={() => handleRemoveFaq(f.id)}
-                        className="text-zinc-500 hover:text-red-400 cursor-pointer"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    </div>
-                    <p className="text-[11px] text-zinc-400 leading-relaxed font-light">{f.a}</p>
+                    {editingFaqId === f.id ? (
+                      <form onSubmit={handleSaveFaqEdit} className="space-y-2.5">
+                        <input
+                          type="text"
+                          value={editingFaqQ}
+                          onChange={(e) => setEditingFaqQ(e.target.value)}
+                          className="w-full rounded-2xl border border-white/10 bg-[#101116] px-3 py-2 text-xs text-white outline-none focus:border-[#00C805]"
+                          aria-label="Question FAQ"
+                        />
+                        <textarea
+                          value={editingFaqA}
+                          onChange={(e) => setEditingFaqA(e.target.value)}
+                          rows={2}
+                          className="w-full rounded-2xl border border-white/10 bg-[#101116] px-3 py-2 text-xs text-white outline-none focus:border-[#00C805]"
+                          aria-label="Réponse FAQ"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditingFaqId(null)}
+                            className="px-3 py-1 text-xs text-zinc-400 hover:text-white cursor-pointer"
+                          >
+                            Annuler
+                          </button>
+                          <button type="submit" className="ui-btn-primary rounded-2xl px-3 py-1 text-xs font-bold cursor-pointer">
+                            Enregistrer
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-white">{f.q}</span>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleStartFaqEdit(f)}
+                              className="text-[#00C805] hover:text-white cursor-pointer"
+                            >
+                              Modifier
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveFaq(f.id)}
+                              className="text-zinc-500 hover:text-red-400 cursor-pointer"
+                              aria-label="Supprimer la FAQ"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed font-light">{f.a}</p>
+                      </>
+                    )}
                   </div>
                 ))}
+
+                {faqs.length === 0 && !isAddingFaq && (
+                  <div className="rounded-2xl border border-dashed border-white/15 bg-[#111214] p-4 text-center">
+                    <p className="text-xs text-zinc-400">
+                      Aucune question ajoutée. Ajoutez vos questions et réponses pour les afficher dans l’aperçu.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingFaq(true)}
+                      className="ui-btn-primary mt-3 rounded-2xl px-4 py-2 text-xs font-bold cursor-pointer"
+                    >
+                      Ajouter une question
+                    </button>
+                  </div>
+                )}
 
                 {isAddingFaq && (
                   <form
@@ -1413,37 +1451,6 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
               <span>{initialData?.id ? "Enregistrer les modifications" : "Créer un produit"}</span>
             </button>
 
-            {/* Contrôles d'affichage dans le flux mobile, entre création et preview. */}
-            <div className="mansa-tab-list flex items-center border border-white/10 p-1 text-xs sm:hidden">
-              <button
-                type="button"
-                aria-pressed={viewMode === "desktop"}
-                onClick={() => setViewMode("desktop")}
-                className={`mansa-tab-trigger flex flex-1 items-center justify-center gap-1 px-2 py-2 font-semibold transition-all cursor-pointer ${viewMode === "desktop" ? "bg-[#00C805] text-[#080A09] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
-              >
-                <Monitor className="size-3.5" />
-                <span>Bureau</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={viewMode === "mobile"}
-                onClick={() => setViewMode("mobile")}
-                className={`mansa-tab-trigger flex flex-1 items-center justify-center gap-1 px-2 py-2 font-semibold transition-all cursor-pointer ${viewMode === "mobile" ? "bg-[#00C805] text-[#080A09] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
-              >
-                <Smartphone className="size-3.5" />
-                <span>Mobile</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={viewMode === "member"}
-                onClick={() => setViewMode("member")}
-                className={`mansa-tab-trigger flex flex-1 items-center justify-center gap-1 px-2 py-2 font-semibold transition-all cursor-pointer ${viewMode === "member" ? "bg-[#00C805] text-[#080A09] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
-              >
-                <Users className="size-3.5" />
-                <span>Membre</span>
-              </button>
-            </div>
-
             {initialData?.id && onDelete && (
               <button
                 type="button"
@@ -1464,7 +1471,37 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
         {/* ========================================================================= */}
         {/* RIGHT COLUMN: LIVE INTERACTIVE PREVIEW (MOBILE / DESKTOP / MEMBER)       */}
         {/* ========================================================================= */}
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-start overflow-visible bg-[#07080a] p-4 pb-36 sm:h-full sm:overflow-y-auto sm:overflow-x-hidden sm:p-8">
+        <div className={`${mobileWorkspaceView === "form" ? "hidden" : "flex"} min-h-0 flex-1 flex-col items-center justify-start overflow-y-auto bg-[#07080a] p-4 pb-36 sm:flex sm:h-full sm:overflow-x-hidden sm:p-8`}>
+          {/* Preview format switcher: only visible inside the preview view. */}
+          <div className="mansa-tab-list mb-2 flex shrink-0 items-center border border-white/10 bg-[#111214] p-1 text-xs sm:mb-4">
+            <button
+              type="button"
+              aria-pressed={viewMode === "desktop"}
+              onClick={() => setViewMode("desktop")}
+              className={`mansa-tab-trigger flex items-center gap-1.5 px-3 py-2 font-semibold transition-all cursor-pointer ${viewMode === "desktop" ? "bg-[#00C805] text-[#050505] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
+            >
+              <Monitor className="size-3.5" />
+              <span>Bureau</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "mobile"}
+              onClick={() => setViewMode("mobile")}
+              className={`mansa-tab-trigger flex items-center gap-1.5 px-3 py-2 font-semibold transition-all cursor-pointer ${viewMode === "mobile" ? "bg-[#00C805] text-[#050505] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
+            >
+              <Smartphone className="size-3.5" />
+              <span>Mobile</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "member"}
+              onClick={() => setViewMode("member")}
+              className={`mansa-tab-trigger flex items-center gap-1.5 px-3 py-2 font-semibold transition-all cursor-pointer ${viewMode === "member" ? "bg-[#00C805] text-[#050505] shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
+            >
+              <Users className="size-3.5" />
+              <span>Membre</span>
+            </button>
+          </div>
           {/* ONE CUSTOMER-FACING PRODUCT PAGE, ADAPTED TO THE SELECTED PREVIEW WIDTH */}
           {/* ======================================================================= */}
           {(viewMode === "desktop" || viewMode === "mobile" || viewMode === "member") && (
@@ -1649,37 +1686,39 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
                   </div>
 
                   {/* FAQ Accordion */}
-                  <div className="hidden space-y-3 sm:block">
-                    <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-                      Questions fréquemment posées
-                    </h3>
-                    <div className="space-y-2">
-                      {faqs.map((faq) => {
-                        const isExpanded = expandedFaqId === faq.id;
-                        return (
-                          <div
-                            key={faq.id}
-                            className="rounded-2xl border border-white/10 bg-[#14161f] p-4 space-y-2 transition-all"
-                          >
+                  {faqs.length > 0 && (
+                    <div className="hidden space-y-3 sm:block">
+                      <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                        Questions fréquemment posées
+                      </h3>
+                      <div className="space-y-2">
+                        {faqs.map((faq) => {
+                          const isExpanded = expandedFaqId === faq.id;
+                          return (
                             <div
-                              onClick={() => setExpandedFaqId(isExpanded ? null : faq.id)}
-                              className="flex items-center justify-between cursor-pointer text-xs font-bold text-white"
+                              key={faq.id}
+                              className="rounded-2xl border border-white/10 bg-[#14161f] p-4 space-y-2 transition-all"
                             >
-                              <span>{faq.q}</span>
-                              <span className="text-[#00C805] font-bold">
-                                {isExpanded ? "−" : "+"}
-                              </span>
+                              <div
+                                onClick={() => setExpandedFaqId(isExpanded ? null : faq.id)}
+                                className="flex items-center justify-between cursor-pointer text-xs font-bold text-white"
+                              >
+                                <span>{faq.q}</span>
+                                <span className="text-[#00C805] font-bold">
+                                  {isExpanded ? "−" : "+"}
+                                </span>
+                              </div>
+                              {isExpanded && (
+                                <p className="text-xs text-zinc-400 pt-2 border-t border-white/5 leading-relaxed font-light">
+                                  {faq.a}
+                                </p>
+                              )}
                             </div>
-                            {isExpanded && (
-                              <p className="text-xs text-zinc-400 pt-2 border-t border-white/5 leading-relaxed font-light">
-                                {faq.a}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* RIGHT STICKY SIDEBAR (5 COLS) - CHECKOUT & PRICING CARD */}
@@ -1823,37 +1862,39 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
                       {productDescription || "Description détaillée de l'offre."}
                     </div>
                   </div>
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                      Questions fréquemment posées
-                    </h3>
-                    <div className="space-y-2">
-                      {faqs.map((faq) => {
-                        const isExpanded = expandedFaqId === faq.id;
-                        return (
-                          <div
-                            key={`mobile-${faq.id}`}
-                            className="space-y-2 rounded-2xl border border-white/10 bg-[#14161f] p-4 transition-all"
-                          >
+                  {faqs.length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                        Questions fréquemment posées
+                      </h3>
+                      <div className="space-y-2">
+                        {faqs.map((faq) => {
+                          const isExpanded = expandedFaqId === faq.id;
+                          return (
                             <div
-                              onClick={() => setExpandedFaqId(isExpanded ? null : faq.id)}
-                              className="flex cursor-pointer items-center justify-between text-xs font-bold text-white"
+                              key={`mobile-${faq.id}`}
+                              className="space-y-2 rounded-2xl border border-white/10 bg-[#14161f] p-4 transition-all"
                             >
-                              <span>{faq.q}</span>
-                              <span className="font-bold text-[#00C805]">
-                                {isExpanded ? "−" : "+"}
-                              </span>
+                              <div
+                                onClick={() => setExpandedFaqId(isExpanded ? null : faq.id)}
+                                className="flex cursor-pointer items-center justify-between text-xs font-bold text-white"
+                              >
+                                <span>{faq.q}</span>
+                                <span className="font-bold text-[#00C805]">
+                                  {isExpanded ? "−" : "+"}
+                                </span>
+                              </div>
+                              {isExpanded && (
+                                <p className="border-t border-white/5 pt-2 text-xs font-light leading-relaxed text-zinc-400">
+                                  {faq.a}
+                                </p>
+                              )}
                             </div>
-                            {isExpanded && (
-                              <p className="border-t border-white/5 pt-2 text-xs font-light leading-relaxed text-zinc-400">
-                                {faq.a}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
