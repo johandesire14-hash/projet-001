@@ -121,7 +121,7 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
 
   return (
     <div className="min-h-full bg-[#050505] text-white">
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[#222429] bg-[#050505] px-3 sm:px-6">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#222429] bg-[#050505] px-3 sm:px-6">
         <button
           type="button"
           onClick={onBack}
@@ -156,9 +156,9 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl space-y-4 p-3 pb-10 sm:space-y-5 sm:p-6">
-        <section className="overflow-hidden rounded-2xl border border-[#222429] bg-[#050505]">
-          <div className="relative h-20 bg-[#111214] sm:h-28">
+      <main className="w-full space-y-4 bg-[#050505] pb-10 sm:space-y-5">
+        <section className="rounded-2xl border border-[#222429] bg-[#050505]">
+          <div className="relative h-20 rounded-t-2xl bg-[#111214] sm:h-28">
             <button type="button" className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-[#222429] bg-[#050505] text-zinc-300" aria-label="Actions du profil">
               <MoreVertical className="size-4" />
             </button>
@@ -269,7 +269,7 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
                 <div key={field} className={`${surface} min-w-0 p-4`}>
                   <div className="mb-2 text-xs text-zinc-400">{label}</div>
                   <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 break-all text-sm text-white">{value}</span>
+                    <span className="min-w-0 max-w-full flex-1 break-all text-sm leading-5 text-white [overflow-wrap:anywhere]">{value}</span>
                     <button
                       type="button"
                       onClick={() => void handleCopy(value, field)}
