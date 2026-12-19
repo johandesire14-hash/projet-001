@@ -89,7 +89,7 @@ describe("CustomersView local development memberships", () => {
     expect(screen.getAllByText("Membre Test").length).toBeGreaterThan(0);
   });
 
-  it("opens the member profile and saves a private note from the actions menu", async () => {
+  it("opens the member profile and updates its metadata", async () => {
     vi.mocked(useAuth).mockReturnValue({
       user: { uid: "creator-uid", email: "creator@example.test" },
       profile: null,
@@ -111,38 +111,21 @@ describe("CustomersView local development memberships", () => {
 
     const memberEmail = await screen.findByText("member@example.test");
     fireEvent.click(memberEmail.closest("tr") as HTMLTableRowElement);
-    expect(screen.getByText("Dépenses")).toBeInTheDocument();
-    expect(screen.getByText("Rejoint")).toBeInTheDocument();
-    expect(screen.getByText("Emplacement")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Message" })).toBeInTheDocument();
+    expect(screen.getByText("Détails")).toBeInTheDocument();
+    expect(screen.getByText("Rejoints")).toBeInTheDocument();
+    expect(screen.getByText("Parcours client")).toBeInTheDocument();
+    expect(screen.getByText("Métadonnées")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Payer" })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Plus d’actions" }));
-    fireEvent.click(screen.getByRole("button", { name: "Ajouter une note" }));
-    fireEvent.change(screen.getByPlaceholderText("Ajouter une information à retenir…"), {
-      target: { value: "A préféré être contacté par e-mail." },
+    fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
+    expect(screen.getAllByRole("heading", { name: "Métadonnées" }).length).toBe(2);
+    fireEvent.change(screen.getByDisplayValue("Côte d’Ivoire"), {
+      target: { value: "Sénégal" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    fireEvent.click(screen.getByRole("button", { name: /Enregistrer/ }));
+    expect(screen.getByText("Sénégal")).toBeInTheDocument();
 
-    expect(getCustomerNote("customers-company-notes", "member@example.test")).toBe(
-      "A préféré être contacté par e-mail.",
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Message" }));
-    fireEvent.change(screen.getByPlaceholderText("Écrire un message…"), {
-      target: { value: "Bonjour, voici la réponse à votre demande." },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
-    await waitFor(() => {
-      expect(createPrivateConversation).toHaveBeenCalledWith({
-        communityId: "customers-company-notes",
-        creatorId: "creator-uid",
-        memberId: "member-uid-notes",
-      });
-      expect(sendPrivateMessage).toHaveBeenCalledWith({
-        conversationId: "private-conversation",
-        body: "Bonjour, voici la réponse à votre demande.",
-      });
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Rejoints" }));
+    expect(screen.getByText("Adhésion gratuite")).toBeInTheDocument();
   });
 });

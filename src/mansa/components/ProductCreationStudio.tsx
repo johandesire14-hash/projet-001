@@ -1310,7 +1310,6 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
                       onChange={(e) => setNewFaqQ(e.target.value)}
                       placeholder="Question (ex: Comment recevoir mes accès ?)"
                       className="w-full rounded-lg border border-white/10 bg-[#101116] px-3 py-2 text-xs text-white outline-none focus:border-[#00C805]"
-                      autoFocus
                     />
                     <textarea
                       value={newFaqA}

@@ -50,6 +50,7 @@ import {
 } from "../../utils/customerManagementStorage";
 import { addUserNotification } from "../../utils/userNotifications";
 import { fetchCreatorCommunityMembers } from "../../services/supabaseCreatorMemberService";
+import { CustomerProfileView } from "./CustomerProfileView";
 
 interface CustomerMember {
   id: string;
@@ -339,6 +340,16 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     }
     window.setTimeout(() => setToast(""), 3000);
   };
+
+  if (selectedCustomer) {
+    return (
+      <CustomerProfileView
+        customer={selectedCustomer}
+        companyName={activeCompanyName}
+        onBack={() => setSelectedCustomer(null)}
+      />
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
