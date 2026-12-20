@@ -96,7 +96,7 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
     visibleConversations.find((conversation) => conversation.id === selectedConversationId) || null;
   const isConversationOpenOnMobile =
     mobileConversationOpen ?? Boolean(selectedConversation);
-  const heightClass = "h-[calc(100dvh-140px)] min-h-0";
+  const heightClass = visibleConversations.length > 0 ? "h-[calc(100dvh-140px)] min-h-0" : "";
   const safeAreaClass = safeArea ? "mansa-keyboard-scroll mansa-safe-bottom" : "";
   const heading = isPersonal ? "Assistance" : "Chats de support";
   const subtitle = isPersonal
@@ -113,9 +113,9 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
 
   return (
     <div
-      className={`mansa-support-inbox ${safeAreaClass} mx-auto flex w-full ${heightClass} max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121316] animate-in fade-in duration-200`}
+      className={`mansa-support-inbox ${safeAreaClass} flex w-full ${heightClass} flex-col bg-[#050505] px-4 animate-in fade-in duration-200`}
     >
-      <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#16171b] px-4 py-3 sm:px-5">
+      <header className="flex shrink-0 items-center justify-between border-b border-[#222429] bg-[#050505] px-0 py-3">
         <div className="flex items-center gap-3">
           {onBack && (
             <button
@@ -147,13 +147,13 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Rechercher…"
-                className="w-full rounded-xl border border-white/10 bg-[#0c0d0e] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[#00C805]"
+                className="w-full rounded-2xl border border-[#222429] bg-[#111214] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[#00C805]"
               />
             </div>
             <select
               value={sortOrder}
               onChange={(event) => setSortOrder(event.target.value as "recent" | "oldest")}
-              className="rounded-lg border border-white/10 bg-[#0c0d0e] px-2.5 py-2 text-[11px] text-zinc-300 outline-none"
+              className="rounded-2xl border border-[#222429] bg-[#111214] px-2.5 py-2 text-[11px] text-zinc-300 outline-none"
               aria-label="Trier les conversations"
             >
               <option value="recent">Dernière activité</option>

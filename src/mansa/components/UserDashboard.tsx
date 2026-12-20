@@ -3173,7 +3173,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           )}
 
           {/* 3. MAIN CENTER WORKSPACE */}
-          <main className={`dashboard-canvas flex-1 overflow-y-auto bg-[#0f1012] ${activeNav === "clients" ? "p-0" : "p-6 lg:p-8"}`}>
+          <main className={`dashboard-canvas flex-1 overflow-y-auto bg-[#0f1012] ${activeNav === "clients" || activeNav === "assistance" ? "p-0" : "p-6 lg:p-8"}`}>
             {userNotifications[0] && !userNotifications[0].read && (
               <div className="mb-5 flex items-start gap-3 rounded-2xl border border-red-400/20 bg-red-500/10 p-4 text-sm text-red-100">
                 <Bell className="mt-0.5 size-4 shrink-0 text-red-300" />
@@ -4363,13 +4363,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {/* VIEW: ASSISTANCE (Chat & Support Membres) */}
             {activeNav === "assistance" &&
               (isTabLoading ? (
-                <div className="max-w-7xl mx-auto space-y-5">
+                <div className="w-full space-y-5">
                   <DashboardProductsSkeleton />
                 </div>
               ) : (
                 <React.Suspense
                   fallback={
-                    <div className="max-w-7xl mx-auto space-y-5">
+                    <div className="w-full space-y-5">
                       <DashboardProductsSkeleton />
                     </div>
                   }
