@@ -132,9 +132,6 @@ export const ClientFilesView: React.FC<ClientFilesViewProps> = ({
                     </button>
                   );
                 })}
-                <span className="ml-auto text-xs text-zinc-500">
-                  {filteredFiles.length} fichier{filteredFiles.length > 1 ? "s" : ""}
-                </span>
               </div>
 
               {filteredFiles.length > 0 ? (

@@ -19,3 +19,9 @@ Aucun autre fichier ni fonctionnalité de l’application n’a été touché.
 Le bouton retour Mansa partagé a été ajouté aux sous-pages principales ; les changements restent non envoyés en ligne.
 Les contenus des pages et les contrôles internes de pagination n’ont pas été touchés.
 `npm run build` a réussi.
+
+## Bilan — 20 décembre 2026
+
+Le compteur de fichiers et la pastille étoile des cours ont été supprimés ; les changements restent non envoyés en ligne.
+Les filtres, les cartes, le contenu des cours et le reste de la charte n’ont pas été touchés.
+`npm run build` a réussi.

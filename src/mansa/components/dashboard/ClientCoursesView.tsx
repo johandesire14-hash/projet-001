@@ -8,7 +8,6 @@ import {
   Lock,
   Play,
   Search,
-  Sparkles,
   Trophy,
   X,
 } from "lucide-react";
@@ -130,9 +129,6 @@ export const ClientCoursesView: React.FC<ClientCoursesViewProps> = ({
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#00C805]/20 bg-[#00C805]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8DF5BC]">
-                <Sparkles className="size-3" />
-              </div>
               <h2 className="text-2xl font-black leading-tight tracking-tight sm:text-3xl">
                 Continuez à progresser
               </h2>
