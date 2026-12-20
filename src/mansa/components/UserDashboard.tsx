@@ -404,7 +404,7 @@ export const CreatorCoursesWorkspace: React.FC<{
   productIds: string[];
   products: CreatedProductData[];
   onBack: () => void;
-}> = ({ creatorId, companyId, productIds, products, onBack }) => {
+  }> = ({ creatorId, companyId, productIds, products, onBack }) => {
   type CourseChapter = {
     id: string;
     title: string;
@@ -422,7 +422,12 @@ export const CreatorCoursesWorkspace: React.FC<{
   };
   const [courses, setCourses] = useState<CreatorCourse[]>([]);
   const [isLoadingCourses, setIsLoadingCourses] = useState(true);
+  const [courseProductIds, setCourseProductIds] = useState<string[]>(productIds);
+  const [isCourseLinkingOpen, setIsCourseLinkingOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  useEffect(() => {
+    setCourseProductIds(productIds);
+  }, [productIds]);
   useEffect(() => {
     let cancelled = false;
     const loadCourses = async () => {
@@ -431,7 +436,7 @@ export const CreatorCoursesWorkspace: React.FC<{
         const { data, error } = await supabase
           .from("offer_courses")
           .select("*, course_modules(*)")
-          .in("offer_id", productIds);
+          .in("offer_id", courseProductIds);
         if (error) throw error;
         const byId = new Map<string, CreatorCourse>();
         const courseRows = (data || []) as OfferCourseRow[];
@@ -469,7 +474,7 @@ export const CreatorCoursesWorkspace: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [productIds]);
+  }, [courseProductIds]);
   const [editing, setEditing] = useState(false);
   const [courseCreationStep, setCourseCreationStep] = useState<"details" | "chapters">("details");
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
@@ -479,7 +484,7 @@ export const CreatorCoursesWorkspace: React.FC<{
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [selectedVideoFiles, setSelectedVideoFiles] = useState<Record<string, File>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const linkedProducts = products.filter((product) => productIds.includes(product.id));
+  const linkedProducts = products.filter((product) => courseProductIds.includes(product.id));
   const activeChapter = chapters.find((chapter) => chapter.id === activeChapterId) || null;
   const activeVideoFile = activeChapter ? selectedVideoFiles[activeChapter.id] : undefined;
   const newChapter = (index: number): CourseChapter => ({
@@ -487,7 +492,7 @@ export const CreatorCoursesWorkspace: React.FC<{
     title: `Chapitre ${index + 1}`,
     content: "",
   });
-  const startNewCourse = () => {
+  const openCourseForm = () => {
     const firstChapter = newChapter(0);
     setEditingCourseId(null);
     setTitle("");
@@ -498,6 +503,16 @@ export const CreatorCoursesWorkspace: React.FC<{
     setSaveError(null);
     setCourseCreationStep("details");
     setEditing(true);
+  };
+  const startNewCourse = () => {
+    setCourseProductIds(courseProductIds.length > 0 ? courseProductIds : productIds);
+    setIsCourseLinkingOpen(true);
+    setSaveError(null);
+  };
+  const confirmCourseProductLink = () => {
+    if (courseProductIds.length === 0) return;
+    setIsCourseLinkingOpen(false);
+    openCourseForm();
   };
   const editCourse = (course: CreatorCourse) => {
     const courseChapters = course.chapters.length ? course.chapters : [newChapter(0)];
@@ -518,7 +533,7 @@ export const CreatorCoursesWorkspace: React.FC<{
   };
   const saveCourse = async () => {
     if (!title.trim() || isSaving) return;
-    if (productIds.length === 0) {
+    if (courseProductIds.length === 0) {
       setSaveError("Sélectionnez au moins une offre avant d’enregistrer le cours.");
       return;
     }
@@ -526,10 +541,10 @@ export const CreatorCoursesWorkspace: React.FC<{
     setSaveError(null);
     const courseId = editingCourseId || `course-${Date.now()}`;
     try {
-      if (productIds.length === 0)
+      if (courseProductIds.length === 0)
         throw new Error("Sélectionnez au moins une offre pour publier le cours.");
       const savedByOffer = await Promise.all(
-        productIds.map(async (offerId) => {
+        courseProductIds.map(async (offerId) => {
           const savedChapters = await Promise.all(
             chapters.map(async (chapter) => {
               const file = selectedVideoFiles[chapter.id];
@@ -564,21 +579,28 @@ export const CreatorCoursesWorkspace: React.FC<{
           return { rowId, savedChapters };
         }),
       );
-      const course: CreatorCourse = {
-        id: savedByOffer[0]?.rowId || courseId,
-        offerId: editingCourseId
-          ? courses.find((existing) => existing.id === editingCourseId)?.offerId ||
-            productIds[0] ||
-            ""
-          : productIds[0] || "",
-        title: title.trim(),
-        description: description.trim(),
-        chapters: savedByOffer[0]?.savedChapters || chapters,
-      };
       setCourses((current) =>
         editingCourseId
-          ? current.map((existing) => (existing.id === editingCourseId ? course : existing))
-          : [...current, course],
+          ? current.map((existing) =>
+              existing.id === editingCourseId
+                ? {
+                    ...existing,
+                    title: title.trim(),
+                    description: description.trim(),
+                    chapters: savedByOffer[0]?.savedChapters || chapters,
+                  }
+                : existing,
+            )
+          : [
+              ...current,
+              ...savedByOffer.map((saved, index) => ({
+                id: saved.rowId || `${courseId}-${index}`,
+                offerId: courseProductIds[index] || "",
+                title: title.trim(),
+                description: description.trim(),
+                chapters: saved.savedChapters || chapters,
+              })),
+            ],
       );
       setEditing(false);
       setEditingCourseId(null);
@@ -590,6 +612,112 @@ export const CreatorCoursesWorkspace: React.FC<{
       setIsSaving(false);
     }
   };
+
+  if (isCourseLinkingOpen) {
+    return (
+      <div className="min-h-full space-y-5 rounded-2xl border border-white/10 bg-[#0c0d0e] p-5">
+        <div className="w-full rounded-2xl border border-white/10 bg-[#121316] p-6 shadow-2xl space-y-5">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white">
+                Lier Cours & Vidéos à un produit
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-400">
+                Sélectionnez le ou les produits avec lesquels lier cette application.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCourseLinkingOpen(false)}
+              className="rounded-lg p-1 text-zinc-400 hover:bg-white/5 hover:text-white"
+              aria-label="Fermer"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+          <div className="rounded-xl border border-white/[0.08] bg-[#0c0d0e] p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#161822] text-2xl">
+                🎓
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white">Cours & Vidéos</h3>
+                <p className="text-[11px] text-zinc-400">
+                  Organisez vos formations vidéos et leurs chapitres.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-2.5">
+            <div className="text-xs font-semibold text-zinc-300">
+              Avec quel produit voulez-vous lier cette application ?
+            </div>
+            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+              {products.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-white/10 bg-[#0c0d0e] p-4 text-xs leading-relaxed text-zinc-400">
+                  Créez d’abord une offre dans cette entreprise pour pouvoir ajouter un cours.
+                </p>
+              ) : (
+                products.map((product) => {
+                  const isChecked = courseProductIds.includes(product.id);
+                  return (
+                    <label
+                      key={product.id}
+                      className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 transition-all ${
+                        isChecked
+                          ? "border-[#00C805]/60 bg-[#00C805]/10 text-white"
+                          : "border-white/10 bg-[#0c0d0e] text-zinc-300 hover:border-white/20"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() =>
+                            setCourseProductIds((current) =>
+                              isChecked
+                                ? current.filter((id) => id !== product.id)
+                                : [...current, product.id],
+                            )
+                          }
+                          className="size-4 rounded accent-[#00C805]"
+                        />
+                        <div className="min-w-0">
+                          <span className="block truncate text-xs font-bold text-white">
+                            {product.title || product.name}
+                          </span>
+                          <span className="block text-[11px] text-zinc-400">
+                            {product.priceDisplay || "Inclus"}
+                          </span>
+                        </div>
+                      </div>
+                    </label>
+                  );
+                })
+              )}
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-3 border-t border-white/[0.08] pt-3">
+            <button
+              type="button"
+              onClick={() => setIsCourseLinkingOpen(false)}
+              className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-zinc-400 hover:bg-white/5 hover:text-white"
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              disabled={courseProductIds.length === 0}
+              onClick={confirmCourseProductLink}
+              className="cursor-pointer rounded-xl bg-[#00C805] px-5 py-2.5 text-xs font-bold text-[#06351f] shadow-md transition-all hover:bg-[#00C805] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Confirmer et continuer
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (editing) {
     return (

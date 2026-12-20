@@ -25,3 +25,9 @@ Les contenus des pages et les contrôles internes de pagination n’ont pas ét�
 Le compteur de fichiers et la pastille étoile des cours ont été supprimés ; les changements restent non envoyés en ligne.
 Les filtres, les cartes, le contenu des cours et le reste de la charte n’ont pas été touchés.
 `npm run build` a réussi.
+
+## Bilan — 20 décembre 2026
+
+La sélection du produit s’affiche désormais à chaque ajout de cours et le cours est enregistré sous le ou les produits choisis ; changements non envoyés en ligne.
+Le reste du design et les autres applications n’ont pas été touchés.
+`npm run build` a réussi.
