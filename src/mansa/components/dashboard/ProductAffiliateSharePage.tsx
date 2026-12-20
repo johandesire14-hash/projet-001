@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Check,
-  ChevronLeft,
   ChevronRight,
   Copy,
   Facebook,
@@ -20,6 +19,7 @@ import {
   getAffiliateInvitationHistory,
   type AffiliateInvitation,
 } from "../../services/affiliateHistoryService";
+import { MansaBackButton } from "../common/MansaBackButton";
 import { getAffiliateLinksForUser, type AffiliateLink } from "../../services/affiliateService";
 import { matchesAffiliateSale, referralDateLabel } from "./affiliatePresentation";
 import { getUserFacingErrorMessage } from "../../utils/userFacingError";
@@ -173,14 +173,11 @@ export const ProductAffiliateSharePage: React.FC<ProductAffiliateSharePageProps>
       aria-label={isAffiliate ? "Partager le lien affilié" : "Partager le lien"}
     >
       <header className="relative flex min-h-20 shrink-0 items-center justify-center border-b border-white/[0.06] px-16">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Retour à la fiche produit"
-          className="absolute left-5 flex size-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/10"
-        >
-          <ChevronLeft className="size-6" />
-        </button>
+        <MansaBackButton
+          onBack={onBack}
+          ariaLabel="Retour à la fiche produit"
+          className="absolute left-5"
+        />
         <h1 className="text-center text-lg font-semibold sm:text-2xl">Partager avec un ami</h1>
         <button
           type="button"

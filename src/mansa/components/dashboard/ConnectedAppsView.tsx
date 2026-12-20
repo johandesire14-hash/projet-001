@@ -1,5 +1,6 @@
 // @ts-nocheck
 import React, { useState, useEffect, useMemo } from "react";
+import { MansaBackButton } from "../common/MansaBackButton";
 import {
   Plus,
   Search,
@@ -786,25 +787,13 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Top Bar: "< Retour aux applications" (Sans logo dupliqué) */}
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-            <button
-              onClick={() => {
-                if (onBackToDashboard && initialSubView === "telegram") {
-                  onBackToDashboard();
-                } else {
-                  setSubView("catalog");
-                }
+            <MansaBackButton
+              onBack={() => {
+                if (onBackToDashboard && initialSubView === "telegram") onBackToDashboard();
+                else setSubView("catalog");
               }}
-              className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors cursor-pointer group"
-            >
-              <div className="p-1 rounded-lg hover:bg-white/5 text-zinc-400 group-hover:text-white">
-                <ChevronLeft className="size-5" />
-              </div>
-              <span className="text-sm font-semibold text-zinc-300 group-hover:text-white">
-                {onBackToDashboard && initialSubView === "telegram"
-                  ? "Retour à l'accueil"
-                  : "Retour aux applications"}
-              </span>
-            </button>
+              ariaLabel="Retour aux applications"
+            />
           </div>
 
           {/* Banner if linked from a product */}
@@ -969,15 +958,10 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({
         <div className="space-y-6 max-w-4xl mx-auto animate-in fade-in duration-200">
           {/* Header Bar */}
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-            <button
-              onClick={() => setSubView("telegram")}
-              className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors cursor-pointer group"
-            >
-              <div className="p-1 rounded-lg hover:bg-white/5 text-zinc-400 group-hover:text-white">
-                <ChevronLeft className="size-5" />
-              </div>
+            <div className="flex items-center gap-3">
+              <MansaBackButton onBack={() => setSubView("telegram")} ariaLabel="Retour aux canaux Telegram" />
               <span className="text-base font-bold text-white">Vérification Telegram</span>
-            </button>
+            </div>
 
             <span className="text-xs text-zinc-400 font-mono flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-[#00C805] animate-pulse" />
@@ -1168,12 +1152,7 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({
           </div>
 
           <div className="flex justify-between items-center pt-2">
-            <button
-              onClick={() => setSubView("telegram")}
-              className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            >
-              ← Retour aux canaux Telegram
-            </button>
+            <MansaBackButton onBack={() => setSubView("telegram")} ariaLabel="Retour aux canaux Telegram" />
 
             {isVerifiedLive && (
               <button
@@ -1194,25 +1173,13 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Top Bar: "< Retour aux applications" (Sans logo dupliqué) */}
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-            <button
-              onClick={() => {
-                if (onBackToDashboard && initialSubView === "discord") {
-                  onBackToDashboard();
-                } else {
-                  setSubView("catalog");
-                }
+            <MansaBackButton
+              onBack={() => {
+                if (onBackToDashboard && initialSubView === "discord") onBackToDashboard();
+                else setSubView("catalog");
               }}
-              className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors cursor-pointer group"
-            >
-              <div className="p-1 rounded-lg hover:bg-white/5 text-zinc-400 group-hover:text-white">
-                <ChevronLeft className="size-5" />
-              </div>
-              <span className="text-sm font-semibold text-zinc-300 group-hover:text-white">
-                {onBackToDashboard && initialSubView === "discord"
-                  ? "Retour à l'accueil"
-                  : "Retour aux applications"}
-              </span>
-            </button>
+              ariaLabel="Retour aux applications"
+            />
           </div>
 
           {/* Banner if linked from a product */}

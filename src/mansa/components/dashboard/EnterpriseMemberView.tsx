@@ -1,4 +1,5 @@
 import { ProfileImage } from "../common/ProfileImage";
+import { MansaBackButton } from "../common/MansaBackButton";
 import React, { useState } from "react";
 import {
   Home,
@@ -2931,18 +2932,12 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
               <>
                 <div className="flex lg:hidden items-center gap-3 border-b border-white/[0.08] bg-[#0a0b0d] px-4 py-3">
                   {(isEnterpriseJoined || canManageCompany) && (
-                    <button
-                      type="button"
-                      onClick={handleReturnToCommunity}
-                      className="flex size-9 items-center justify-center rounded-xl text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
-                      aria-label={
-                        currentSub.isCommunityPreview
-                          ? "Retour à Découvrir"
-                          : "Retour à la communauté"
+                    <MansaBackButton
+                      onBack={handleReturnToCommunity}
+                      ariaLabel={
+                        currentSub.isCommunityPreview ? "Retour à Découvrir" : "Retour à la communauté"
                       }
-                    >
-                      <ChevronLeft className="size-5" />
-                    </button>
+                    />
                   )}
                   <h1 className="text-base font-semibold text-white">Accueil</h1>
                 </div>
@@ -3673,20 +3668,15 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
                 />
               ) : (
                 <div className="max-w-3xl mx-auto w-full space-y-4">
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <MansaBackButton
+                    onBack={() => {
                       setActiveTab("accueil");
                       setCompanyTab("accueil");
                       setIsMobileCompanyNavOpen(true);
                       setIsMobileSidebarOpen(false);
                     }}
-                    className="inline-flex items-center gap-2 rounded-lg p-2 text-sm font-semibold text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
-                    aria-label="Retour à l’accueil"
-                  >
-                    <ChevronLeft className="size-4" />
-                    Retour
-                  </button>
+                    ariaLabel="Retour à l’accueil"
+                  />
                   <div className="rounded-2xl border border-[#229ED9]/30 bg-[#11151b] p-5">
                     <h2 className="text-base font-bold text-white flex items-center gap-2">
                       <TelegramIcon className="size-5" /> Vos accès Telegram
@@ -3737,19 +3727,15 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
             {/* Top header on mobile for opening sidebar if on small screen */}
             <div className="lg:hidden w-full h-12 px-3 border-b border-white/[0.08] bg-[#0c0d11] flex items-center justify-between shrink-0 select-none">
               {connectedAppsSubView === "catalog" || connectedAppsSubView === "fan_purchases" ? (
-                <button
-                  onClick={() => {
+                <MansaBackButton
+                  onBack={() => {
                     setActiveTab("accueil");
                     setCompanyTab("accueil");
                     setIsMobileCompanyNavOpen(true);
                     setIsMobileSidebarOpen(false);
                   }}
-                  className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
-                  title="Retour à la navigation de l’entreprise"
-                  aria-label="Retour à la navigation de l’entreprise"
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
+                  ariaLabel="Retour à la navigation de l’entreprise"
+                />
               ) : (
                 <div className="min-w-[38px]" />
               )}
@@ -3809,19 +3795,15 @@ export const EnterpriseMemberView: React.FC<EnterpriseMemberViewProps> = ({
               {connectedAppsSubView === "catalog" ||
               connectedAppsSubView === "fan_purchases" ||
               !canManageCompany ? (
-                <button
-                  onClick={() => {
+                <MansaBackButton
+                  onBack={() => {
                     setActiveTab("accueil");
                     setCompanyTab("accueil");
                     setIsMobileCompanyNavOpen(true);
                     setIsMobileSidebarOpen(false);
                   }}
-                  className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
-                  title="Retour à la navigation de l’entreprise"
-                  aria-label="Retour à la navigation de l’entreprise"
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
+                  ariaLabel="Retour à la navigation de l’entreprise"
+                />
               ) : (
                 <div className="min-w-[38px]" />
               )}

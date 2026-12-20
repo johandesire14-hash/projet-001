@@ -1,7 +1,6 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   Check,
   ChevronDown,
   ChevronUp,
@@ -12,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { ModalOverlay } from "../common/ModalOverlay";
+import { MansaBackButton } from "../common/MansaBackButton";
 
 export interface CustomerProfileData {
   id: string;
@@ -122,14 +122,7 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
   return (
     <div className="min-h-full bg-[#050505] text-white">
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#222429] bg-[#050505] px-3 sm:px-6">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex size-9 shrink-0 items-center justify-center rounded-2xl text-zinc-300 transition-colors hover:bg-[#111214] hover:text-white"
-          aria-label="Retour à la liste clients"
-        >
-          <ArrowLeft className="size-5" />
-        </button>
+        <MansaBackButton onBack={onBack} ariaLabel="Retour à la liste clients" />
         <h1 className="min-w-0 truncate px-3 text-center text-sm font-bold sm:text-base">
           {customer.name}
         </h1>

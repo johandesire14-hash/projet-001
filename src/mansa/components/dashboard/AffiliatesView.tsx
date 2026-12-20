@@ -39,6 +39,7 @@ import { PersonalAffiliateRevenue } from "./PersonalAffiliateRevenue";
 import { matchesAffiliateSale } from "./affiliatePresentation";
 import { UserProfileLink } from "../common/UserProfileLink";
 import { ProductAffiliateSharePage } from "./ProductAffiliateSharePage";
+import { MansaBackButton } from "../common/MansaBackButton";
 
 interface AffiliatesViewProps {
   lang?: "fr" | "en";
@@ -210,7 +211,7 @@ export const AffiliatesView: React.FC<AffiliatesViewProps> = ({ currency = "XOF"
           onClick={cancelConditions}
           className="mb-5 inline-flex items-center gap-2 rounded-lg px-1 py-2 text-sm text-zinc-300 hover:text-white"
         >
-          <ArrowLeft className="size-4" /> Retour aux produits
+          <MansaBackButton onBack={cancelConditions} ariaLabel="Retour aux produits" />
         </button>
         <section className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-[#15171d] p-5 sm:p-8">
           <div className="mb-5 flex items-start gap-3">

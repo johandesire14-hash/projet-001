@@ -139,6 +139,7 @@ const PartnersView = React.lazy(() =>
 );
 import { AccountSettingsModal } from "./common/AccountSettingsModal";
 import { UserProfileView } from "./common/UserProfileView";
+import { MansaBackButton } from "./common/MansaBackButton";
 import { AnimatedNumber } from "./common/AnimatedNumber";
 import { TelegramIcon, DiscordIcon } from "./dashboard/ConnectedAppsView";
 const ConnectedAppsView = React.lazy(() =>
@@ -602,16 +603,13 @@ export const CreatorCoursesWorkspace: React.FC<{
               {editingCourseId ? "Modifier le cours" : "Créer un cours"}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={() => {
+          <MansaBackButton
+            onBack={() => {
               setEditing(false);
               setSelectedVideoFiles({});
             }}
-            className="rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300"
-          >
-            ← Retour aux cours
-          </button>
+            ariaLabel="Retour aux cours"
+          />
         </div>
         {courseCreationStep === "details" ? (
           <section className="mx-auto w-full max-w-3xl space-y-5 rounded-xl border border-white/10 bg-[#121316] p-5">
@@ -799,14 +797,11 @@ export const CreatorCoursesWorkspace: React.FC<{
                 </p>
               )}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setCourseCreationStep("details")}
-                  disabled={isSaving}
-                  className="rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-white/5 disabled:opacity-40"
-                >
-                  ← Retour aux informations du cours
-                </button>
+                <MansaBackButton
+                  onBack={() => setCourseCreationStep("details")}
+                  ariaLabel="Retour aux informations du cours"
+                  className={isSaving ? "pointer-events-none opacity-40" : ""}
+                />
                 <button
                   type="button"
                   onClick={saveCourse}
@@ -826,18 +821,7 @@ export const CreatorCoursesWorkspace: React.FC<{
   return (
     <div className="min-h-full space-y-5">
       <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors cursor-pointer group"
-        >
-          <div className="p-1 rounded-lg hover:bg-white/5 text-zinc-400 group-hover:text-white">
-            <ChevronLeft className="size-5" />
-          </div>
-          <span className="text-sm font-semibold text-zinc-300 group-hover:text-white">
-            Retour à l'accueil
-          </span>
-        </button>
+        <MansaBackButton onBack={onBack} ariaLabel="Retour à l'accueil" />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -4221,14 +4205,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         return (
                           <>
                             <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
-                              <button
-                                type="button"
-                                onClick={() => setSelectedPrivateConversationId(null)}
-                                className="rounded-lg p-2 text-zinc-400 hover:bg-white/[0.06] hover:text-white lg:hidden"
-                                aria-label="Retour à la liste"
-                              >
-                                <ArrowLeft className="size-4" />
-                              </button>
+                              <MansaBackButton
+                                onBack={() => setSelectedPrivateConversationId(null)}
+                                ariaLabel="Retour à la liste"
+                                className="lg:hidden"
+                              />
                               <button
                                 type="button"
                                 onClick={() =>

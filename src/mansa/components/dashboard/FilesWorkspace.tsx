@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, FileText, Pencil, Plus, Replace, Trash2, Upload, X } from "lucide-react";
 import { supabase } from "../../services/supabase";
 import { uploadOfferFile, deleteOfferFile } from "../../services/supabaseStorageService";
+import { MansaBackButton } from "../common/MansaBackButton";
 
 interface FilesWorkspaceProps {
   creatorId: string;
@@ -341,12 +342,7 @@ export const FilesWorkspace: React.FC<FilesWorkspaceProps> = ({
           onClick={onBack}
           className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors cursor-pointer group"
         >
-          <div className="p-1 rounded-lg hover:bg-white/5 text-zinc-400 group-hover:text-white">
-            <ChevronLeft className="size-5" />
-          </div>
-          <span className="text-sm font-semibold text-zinc-300 group-hover:text-white">
-            Retour à l'accueil
-          </span>
+            <MansaBackButton onBack={onBack} ariaLabel="Retour à l'accueil" />
         </button>
       </div>
 
@@ -463,13 +459,7 @@ export const FilesWorkspace: React.FC<FilesWorkspaceProps> = ({
         </>
       ) : screen === "add" ? (
         <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => setScreen("library")}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 transition-colors hover:text-white"
-          >
-            <ChevronLeft className="size-4" /> Retour aux fichiers
-          </button>
+          <MansaBackButton onBack={() => setScreen("library")} ariaLabel="Retour aux fichiers" />
           <div>
             <h1 className="text-2xl font-bold text-white">Ajouter un fichier</h1>
           </div>
@@ -531,13 +521,7 @@ export const FilesWorkspace: React.FC<FilesWorkspaceProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => setScreen("library")}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 transition-colors hover:text-white"
-          >
-            <ChevronLeft className="size-4" /> Retour aux fichiers
-          </button>
+          <MansaBackButton onBack={() => setScreen("library")} ariaLabel="Retour aux fichiers" />
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold text-white">

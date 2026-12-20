@@ -13,3 +13,9 @@ Ne jamais réécrire ni modifier l’historique déjà publié. Ajouter uniqueme
 Fichier de suivi créé et envoyé dans le dépôt public `projet-001`.
 Aucun autre fichier ni fonctionnalité de l’application n’a été touché.
 `npm run build` n’a pas été relancé pour cette création documentaire.
+
+## Bilan — 20 décembre 2026
+
+Le bouton retour Mansa partagé a été ajouté aux sous-pages principales ; les changements restent non envoyés en ligne.
+Les contenus des pages et les contrôles internes de pagination n’ont pas été touchés.
+`npm run build` a réussi.

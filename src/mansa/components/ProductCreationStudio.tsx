@@ -28,7 +28,6 @@ import {
   MessageCircle,
   FileCheck,
   ExternalLink,
-  ArrowLeft,
   Bot,
   Star,
   Zap,
@@ -41,6 +40,7 @@ import { CreatorBotSetupModal, CreatorCommunityConfig } from "./CreatorBotSetupM
 import { DiscordIcon, TelegramIcon } from "./common/Icons";
 import { ConfirmActionModal } from "./common/ConfirmActionModal";
 import { ModalOverlay } from "./common/ModalOverlay";
+import { MansaBackButton } from "./common/MansaBackButton";
 import { AudioPreview30sPlayer } from "./common/AudioPreview30sPlayer";
 import { siteUrl } from "@/lib/site";
 import { getUserFacingErrorMessage } from "../utils/userFacingError";
@@ -826,13 +826,7 @@ export const ProductCreationStudio: React.FC<ProductCreationStudioProps> = ({
       <header className="flex h-14 w-full shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#111214] px-3 sm:px-6">
         {/* Left: Back & title */}
         <div className="flex items-center gap-3">
-          <button
-            onClick={onClose}
-            className="flex size-8 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-            title="Fermer"
-          >
-            <ArrowLeft className="size-5" />
-          </button>
+          <MansaBackButton onBack={onClose} ariaLabel="Fermer" />
           <span className="truncate text-sm font-bold text-white">
             {initialData?.id ? "Modifier le produit" : "Ajouter un produit"}
           </span>

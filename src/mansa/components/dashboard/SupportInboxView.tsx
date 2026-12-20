@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { ArrowLeft, MessageSquare, Search, Send, UserRound } from "lucide-react";
+import { MessageSquare, Search, Send, UserRound } from "lucide-react";
 import { UserProfileLink } from "../common/UserProfileLink";
+import { MansaBackButton } from "../common/MansaBackButton";
 
 const formatMessageTime = (value?: string) => {
   if (!value) return "";
@@ -117,17 +118,7 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
     >
       <header className="flex shrink-0 items-center justify-between border-b border-[#222429] bg-[#050505] px-0 py-3">
         <div className="flex items-center gap-3">
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white"
-              aria-label="Retour"
-            >
-              <ArrowLeft className="size-4" />
-              <span>Retour</span>
-            </button>
-          )}
+          {onBack && <MansaBackButton onBack={onBack} ariaLabel="Retour" />}
           <div>
             <h1 className="text-sm font-bold text-white">{heading}</h1>
             <p className="text-[11px] text-zinc-500">{subtitle}</p>
@@ -228,14 +219,11 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
           ) : (
             <>
               <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
-                <button
-                  type="button"
-                  onClick={() => onSelectConversation(null)}
-                  className="rounded-lg p-2 text-zinc-400 hover:bg-white/[0.06] hover:text-white lg:hidden"
-                  aria-label="Retour à la liste"
-                >
-                  <ArrowLeft className="size-4" />
-                </button>
+                <MansaBackButton
+                  onBack={() => onSelectConversation(null)}
+                  ariaLabel="Retour à la liste"
+                  className="lg:hidden"
+                />
 
                 <div>
                   {isMember ? (

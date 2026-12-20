@@ -2,7 +2,6 @@
 import { ProfileImage } from "./ProfileImage";
 import React, { useEffect, useState } from "react";
 import {
-  ArrowLeft,
   DollarSign,
   Loader2,
   MapPin,
@@ -10,6 +9,7 @@ import {
 import { getUserProfile, subscribeToCreatorTransactions } from "../../services/dbService";
 import { supabase } from "../../services/supabase";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { MansaBackButton } from "./MansaBackButton";
 
 interface UserProfileViewProps {
   userId: string;
@@ -78,14 +78,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-[#101114]">
       <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-lg p-2 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
-          aria-label="Retour à la conversation"
-        >
-          <ArrowLeft className="size-5" />
-        </button>
+        <MansaBackButton onBack={onBack} ariaLabel="Retour à la conversation" />
         <div>
           <h2 className="text-sm font-bold text-white">Profil</h2>
           <p className="text-[11px] text-zinc-500">Informations publiques</p>

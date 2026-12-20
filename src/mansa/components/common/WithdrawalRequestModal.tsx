@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowUpRight,
   CheckCircle2,
   CreditCard,
@@ -25,6 +24,7 @@ import {
   WithdrawalRequest,
 } from "../../types";
 import { ModalOverlay } from "./ModalOverlay";
+import { MansaBackButton } from "./MansaBackButton";
 import { BrandLogo, getOperatorLogoName } from "./BrandLogo";
 
 interface WithdrawalRequestModalProps {
@@ -367,20 +367,16 @@ export const WithdrawalRequestModal: React.FC<WithdrawalRequestModalProps> = ({
         <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             {step !== "methods" && !success && (
-              <button
-                type="button"
-                aria-label="Retour"
-                onClick={() =>
+              <MansaBackButton
+                ariaLabel="Retour"
+                onBack={() =>
                   setStep(
                     step === "form" && !isDirectMobileMoney && !selectedPayoutMethod
                       ? "configure"
                       : "methods",
                   )
                 }
-                className="rounded-lg p-1 text-zinc-400 hover:text-white"
-              >
-                <ArrowLeft className="size-4" />
-              </button>
+              />
             )}
             <ArrowUpRight className="size-5 text-[#00C805]" />
             <h3 className="text-base font-bold text-white">Demande de retrait</h3>

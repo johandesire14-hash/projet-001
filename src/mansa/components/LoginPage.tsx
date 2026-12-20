@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React, { useState } from "react";
-import { ArrowLeft, Mail, Lock, User, AlertCircle, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, User, AlertCircle, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { AfhubLogo } from "./AfhubLogo";
+import { MansaBackButton } from "./common/MansaBackButton";
 import { useAuth } from "../context/AuthContext";
 import { getUserFacingErrorMessage } from "../utils/userFacingError";
 
@@ -84,13 +85,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   return (
     <div className="mansa-login relative min-h-screen w-full bg-[#0d0f10] text-[#f2f4f5] flex flex-col items-center justify-center px-4 py-12 selection:bg-[#00C805]/30 selection:text-[#00C805]">
       {/* Back button */}
-      <button
-        onClick={onBackToLanding}
-        className="absolute top-6 left-6 sm:top-8 sm:left-10 flex items-center gap-2 text-xs font-semibold text-[#9ba3aa] hover:text-[#f2f4f5] transition-colors cursor-pointer"
-      >
-        <ArrowLeft className="size-4" />
-        <span>Retour à l'accueil</span>
-      </button>
+      <MansaBackButton
+        onBack={onBackToLanding}
+        ariaLabel="Retour à l'accueil"
+        className="absolute left-6 top-6 sm:left-10 sm:top-8"
+      />
 
       <div className="relative z-10 w-full max-w-[420px] space-y-6">
         {/* Mansa Logo & Header */}
