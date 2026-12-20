@@ -425,6 +425,7 @@ export const CreatorCoursesWorkspace: React.FC<{
   const [courseProductIds, setCourseProductIds] = useState<string[]>(productIds);
   const [isCourseLinkingOpen, setIsCourseLinkingOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const courseScopeProductIds = useMemo(() => products.map((product) => product.id), [products]);
   useEffect(() => {
     setCourseProductIds(productIds);
   }, [productIds]);
@@ -432,11 +433,16 @@ export const CreatorCoursesWorkspace: React.FC<{
     let cancelled = false;
     const loadCourses = async () => {
       setIsLoadingCourses(true);
+      if (courseScopeProductIds.length === 0) {
+        setCourses([]);
+        setIsLoadingCourses(false);
+        return;
+      }
       try {
         const { data, error } = await supabase
           .from("offer_courses")
           .select("*, course_modules(*)")
-          .in("offer_id", courseProductIds);
+          .in("offer_id", courseScopeProductIds);
         if (error) throw error;
         const byId = new Map<string, CreatorCourse>();
         const courseRows = (data || []) as OfferCourseRow[];
@@ -474,7 +480,7 @@ export const CreatorCoursesWorkspace: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [courseProductIds]);
+  }, [courseScopeProductIds]);
   const [editing, setEditing] = useState(false);
   const [courseCreationStep, setCourseCreationStep] = useState<"details" | "chapters">("details");
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
@@ -484,7 +490,9 @@ export const CreatorCoursesWorkspace: React.FC<{
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [selectedVideoFiles, setSelectedVideoFiles] = useState<Record<string, File>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const linkedProducts = products.filter((product) => courseProductIds.includes(product.id));
+  const linkedProducts = products.filter((product) =>
+    courses.some((course) => course.offerId === product.id),
+  );
   const activeChapter = chapters.find((chapter) => chapter.id === activeChapterId) || null;
   const activeVideoFile = activeChapter ? selectedVideoFiles[activeChapter.id] : undefined;
   const newChapter = (index: number): CourseChapter => ({

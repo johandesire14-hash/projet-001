@@ -10,3 +10,5 @@
 - Ne rendre l’onglet et la section « Avis » que lorsqu’au moins un avis existe, sans état vide ni séparateur résiduel.
 - Préserver la charte Mansa existante : fonds sombres, bordures uniformes, vert actif `#00C805` et aucun compteur numérique ajouté.
 - Ne jamais produire de diagnostic rapide, spéculatif ou hors sujet ; vérifier le parcours exact qui échoue et distinguer le chargement initial de la page des onglets ou fonctionnalités secondaires avant toute conclusion.
+- Dans « Cours & Formations », chaque clic sur « Ajouter un cours » doit ouvrir la page existante « Lier Cours & Vidéos à un produit » avant le formulaire de création.
+- La sélection d’un ou plusieurs produits confirme le rattachement du nouveau cours uniquement ; les cours déjà existants des autres produits restent visibles et le nouveau cours apparaît immédiatement sous chaque produit sélectionné.

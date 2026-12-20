@@ -19,6 +19,7 @@ export default defineConfig({
     server: {
       allowedHosts: [
         "3000-i6fnnydg4pzzon724e1jb-e6511b48.us5.manus.computer",
+        "3000-i73d2cqjm794k85ffoofr-cbb0d54d.us5.manus.computer",
         "5173-i2ul3mmpj9qqnt9czmbgb-c8eb77c1.us5.manus.computer",
         "5173-io376eo6bf2s2gn7c2e73-a4cead96.us5.manus.computer",
         "5173-iqza0s83l1i7o2j61bip8-ffc082ce.us3.manus.computer",

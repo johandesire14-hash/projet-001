@@ -187,10 +187,44 @@ describe("navigation catalogue Apps Store vers les workspaces créateur", () => 
     );
 
     fireEvent.click(await screen.findByRole("button", { name: /Ajouter un cours/ }));
+    expect(
+      screen.getByRole("heading", { name: "Lier Cours & Vidéos à un produit" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer et continuer" }));
     expect(screen.getByRole("heading", { name: "Informations du cours" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retour aux cours" }));
     fireEvent.click(screen.getByRole("button", { name: "Retour à l'accueil" }));
 
     expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it("réouvre la liaison avant chaque nouveau cours", async () => {
+    render(
+      <CreatorCoursesWorkspace
+        creatorId="creator-1"
+        companyId="company-1"
+        productIds={["offer-real-1"]}
+        products={[
+          { id: "offer-real-1", title: "Mon offre" },
+          { id: "offer-real-2", title: "Une autre offre" },
+        ] as any}
+        onBack={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: /Ajouter un cours/ }));
+    expect(
+      screen.getByRole("heading", { name: "Lier Cours & Vidéos à un produit" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer et continuer" }));
+    expect(screen.getByRole("heading", { name: "Créer un cours" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retour aux cours" }));
+    fireEvent.click(screen.getByRole("button", { name: /Ajouter un cours/ }));
+
+    expect(
+      screen.getByRole("heading", { name: "Lier Cours & Vidéos à un produit" }),
+    ).toBeInTheDocument();
   });
 
   it("revient du formulaire Fichiers à l'accueil via le callback parent", () => {
@@ -273,7 +307,7 @@ describe("navigation catalogue Apps Store vers les workspaces créateur", () => 
         creatorId="creator-1"
         companyId="company-1"
         productIds={["offer-real-1"]}
-        products={[]}
+        products={[{ id: "offer-real-1", title: "Mon offre" }] as any}
         onBack={vi.fn()}
       />,
     );
@@ -283,6 +317,10 @@ describe("navigation catalogue Apps Store vers les workspaces créateur", () => 
       screen.queryByRole("button", { name: "Retour aux applications" }),
     ).not.toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: /Ajouter un cours/ }));
+    expect(
+      screen.getByRole("heading", { name: "Lier Cours & Vidéos à un produit" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer et continuer" }));
     expect(screen.getByRole("heading", { name: "Créer un cours" })).toBeInTheDocument();
     expect(screen.getByLabelText("Nom du cours")).toBeInTheDocument();
     expect(screen.getByLabelText("Description")).toBeInTheDocument();
