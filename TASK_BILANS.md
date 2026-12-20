@@ -1,0 +1,15 @@
+# Bilans de tâches
+
+À la fin de chaque tâche, ajouter un bilan de trois lignes maximum, en langage simple :
+
+- Ce qui a été modifié et envoyé en ligne, ou ce qui reste non envoyé.
+- Ce qui n’a pas été touché.
+- Si `npm run build` a réussi.
+
+Ne jamais réécrire ni modifier l’historique déjà publié. Ajouter uniquement de nouveaux commits pour les changements futurs.
+
+## Bilan — 20 décembre 2026
+
+Fichier de suivi créé et envoyé dans le dépôt public `projet-001`.
+Aucun autre fichier ni fonctionnalité de l’application n’a été touché.
+`npm run build` n’a pas été relancé pour cette création documentaire.
