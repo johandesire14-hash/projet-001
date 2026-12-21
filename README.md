@@ -1,6 +1,6 @@
 # Interface Innovation Hub
 
-https://github.com/johandesire14-hash/interface-innovation-hub-38f53e78.git Importe ce repo
+https://github.com/johandesire14-hash/projet-001.git Importe ce repo
 
 This project was built with [Lovable](https://lovable.dev).
 
