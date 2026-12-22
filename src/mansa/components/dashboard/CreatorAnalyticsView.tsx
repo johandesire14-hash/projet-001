@@ -59,13 +59,6 @@ type ChartPoint = {
   orders: number;
 };
 
-const simulationOptions: Array<{ value: AnalyticsSimulation; label: string }> = [
-  { value: "real", label: "Données vides (Réel)" },
-  { value: "loading", label: "Chargement (Skeleton)" },
-  { value: "error", label: "Erreur réseau" },
-  { value: "mockup", label: "Structure graphique — maquette en attente de données" },
-];
-
 const periodOptions: Array<{ value: Period; label: string }> = [
   { value: "7j", label: "7j" },
   { value: "30j", label: "30j" },
@@ -231,7 +224,7 @@ export const CreatorAnalyticsView: React.FC<CreatorAnalyticsViewProps> = ({
   transactions,
   products,
 }) => {
-  const [simulation, setSimulation] = useState<AnalyticsSimulation>("real");
+  const [simulation] = useState<AnalyticsSimulation>("real");
   const [period, setPeriod] = useState<Period>("30j");
   const [offerType, setOfferType] = useState<OfferType>("all");
   const [productId, setProductId] = useState("all");
@@ -437,7 +430,6 @@ export const CreatorAnalyticsView: React.FC<CreatorAnalyticsViewProps> = ({
   }, [visibleSales]);
 
   const resetFilters = () => {
-    setSimulation("real");
     setPeriod("30j");
     setOfferType("all");
     setProductId("all");
@@ -641,31 +633,12 @@ export const CreatorAnalyticsView: React.FC<CreatorAnalyticsViewProps> = ({
               <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 Analytique
               </h1>
-              {simulation === "mockup" && (
-                <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
-                  Maquette
-                </span>
-              )}
             </div>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-zinc-500">
               Suivez vos ventes confirmées sans confondre une absence de données avec une erreur de
               chargement.
             </p>
           </div>
-          <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500 xl:w-[330px]">
-            État de simulation
-            <select
-              value={simulation}
-              onChange={(event) => setSimulation(event.target.value as AnalyticsSimulation)}
-              className="min-w-0 rounded-xl border border-white/10 bg-[#17191d] px-3 py-2.5 text-xs font-medium normal-case tracking-normal text-white outline-none transition-colors focus:border-[#00C805]"
-            >
-              {simulationOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
 
         <div className="rounded-2xl border border-white/[0.08] bg-[#111316] p-3 sm:p-4">

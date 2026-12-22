@@ -16,7 +16,7 @@
 
 ## Page Analytique de l’espace créateur
 
-- L’onglet Analytique expose un bandeau de contrôle avec simulation des états « Données vides (Réel) », « Chargement (Skeleton) », « Erreur réseau » et « Structure graphique — maquette en attente de données ».
+- Les états de chargement, d’erreur et de structure graphique sont gérés en interne ; aucun sélecteur de simulation ni libellé de maquette n’est exposé aux utilisateurs.
 - Les filtres couvrent les périodes 7j, 30j, 90j, 12m, Tout et une plage personnalisée, ainsi que le type d’offre et le produit ; la réinitialisation n’apparaît que lorsqu’un filtre est actif.
 - Les KPI utilisent « — » lorsqu’aucune mesure confirmée n’existe et ne montrent une comparaison temporelle que lorsqu’une période précédente est disponible.
 - Les graphiques, classements produits/catégories, répartitions géographiques et journal utilisent uniquement les ventes confirmées ; les origines absentes sont regroupées sous « Non renseigné ».
