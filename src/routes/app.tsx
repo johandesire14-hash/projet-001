@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { AppLoadingScreen } from "@/mansa/components/common/AppLoadingScreen";
 import { useAuth } from "@/mansa/context/AuthContext";
 import {
   consumeAppNavigationIntent,
@@ -72,7 +71,6 @@ function AppRoute() {
       void navigate({ to: "/login", search: { mode: "login" }, replace: true });
   }, [loading, user, navigate]);
 
-  if (loading || !user || !entryAccepted || (locationState?.openStudio && !openStudioOnMount))
-    return <AppLoadingScreen />;
+  if (!user) return null;
   return <App openStudioOnMount={openStudioOnMount} />;
 }

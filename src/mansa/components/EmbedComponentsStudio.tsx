@@ -240,8 +240,8 @@ export async function validateLicense(key: string) {
                   >
                     {isProcessingPayment ? (
                       <span className="flex items-center gap-2">
-                        <span className="size-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                        Paiement sécurisé en cours...
+                        null
+                        Payer
                       </span>
                     ) : paymentSuccess ? (
                       <span className="flex items-center gap-2 text-white">

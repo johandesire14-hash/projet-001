@@ -85,7 +85,7 @@ export const AffiliatesView: React.FC<AffiliatesViewProps> = ({ currency = "XOF"
   const affiliateUid = demo ? "demo-affiliate" : user?.uid || "";
   const [products, setProducts] = useState<AffiliateProduct[]>([]);
   const [links, setLinks] = useState<AffiliateLink[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<AffiliateProduct | null>(null);
@@ -119,7 +119,7 @@ export const AffiliatesView: React.FC<AffiliatesViewProps> = ({ currency = "XOF"
         return;
       }
       if (showRefresh) setRefreshing(true);
-      else setLoading(true);
+      else
       setLoadError("");
       try {
         const [eligibleProducts, ownLinks, invitationHistory] = await Promise.all([
@@ -412,7 +412,7 @@ export const AffiliatesView: React.FC<AffiliatesViewProps> = ({ currency = "XOF"
             role="status"
             className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-zinc-400"
           >
-            Chargement des produits…
+            Produits disponibles
           </p>
         ) : !loadError && products.length === 0 ? (
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
@@ -434,8 +434,8 @@ export const AffiliatesView: React.FC<AffiliatesViewProps> = ({ currency = "XOF"
                 disabled={refreshing || loading}
                 className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-zinc-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} />
-                {refreshing ? "Chargement…" : "Réessayer le chargement"}
+                <RefreshCw className="size-4 " />
+                {refreshing ? "" : "Réessayer le chargement"}
               </button>
             </div>
           </div>
@@ -574,7 +574,7 @@ export const AffiliatesView: React.FC<AffiliatesViewProps> = ({ currency = "XOF"
         </TabsContent>
         <TabsContent value="history" className="py-6">
           <h2 className="mb-4 text-base font-semibold">Historique des parrainages</h2>
-          {loading ? <p role="status" className="py-8 text-muted-foreground">Chargement de l’historique…</p> : !loadError && <AffiliateHistory sales={invitations} links={links} currency={currency} />}
+          {loading ? <p role="status" className="py-8 text-muted-foreground">Historique des parrainages</p> : !loadError && <AffiliateHistory sales={invitations} links={links} currency={currency} />}
         </TabsContent>
       </Tabs>
       {showInvitationHistory && (

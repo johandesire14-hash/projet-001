@@ -138,13 +138,13 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Rechercher…"
-                className="w-full rounded-2xl border border-[#222429] bg-[#111214] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[#00C805]"
+                className="w-full rounded-2xl border border-[#222429] bg-[#111214] py-2.5 pl-9 pr-3 text-base text-white outline-none focus:border-[#00C805]"
               />
             </div>
             <select
               value={sortOrder}
               onChange={(event) => setSortOrder(event.target.value as "recent" | "oldest")}
-              className="rounded-2xl border border-[#222429] bg-[#111214] px-2.5 py-2 text-[11px] text-zinc-300 outline-none"
+              className="rounded-2xl border border-[#222429] bg-[#111214] px-2.5 py-2 text-base text-zinc-300 outline-none"
               aria-label="Trier les conversations"
             >
               <option value="recent">Dernière activité</option>
@@ -255,11 +255,11 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
                       className={`flex ${isOutgoing ? "justify-end" : "justify-start"}`}
                     >
                       <div
-                        className={`max-w-[82%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${isOutgoing ? "bg-blue-500 text-white" : "bg-white/[0.06] text-zinc-200"}`}
+                        className={`max-w-[82%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${isOutgoing ? "bg-[#00C805] text-black" : "bg-[#111214] text-zinc-200"}`}
                       >
                         <div>{item.text}</div>
                         <div
-                          className={`mt-1 text-[10px] ${isOutgoing ? "text-blue-100" : "text-zinc-500"}`}
+                          className={`mt-1 text-[10px] ${isOutgoing ? "text-black/60" : "text-zinc-500"}`}
                         >
                           {formatMessageTime(item.time)}
                         </div>
@@ -279,7 +279,7 @@ export const SupportInboxView: React.FC<SupportInboxViewProps> = ({
                   rows={2}
                   placeholder="Écrire un message…"
                   enterKeyHint="send"
-                  className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-[#101114] p-3 text-xs text-white outline-none focus:border-[#00C805]"
+                  className="min-w-0 flex-1 resize-none rounded-xl border border-[#222429] bg-[#111214] p-3 text-base text-white outline-none focus:border-[#00C805]"
                   aria-label="Écrire un message"
                 />
                 <button

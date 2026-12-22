@@ -8,8 +8,7 @@ import {
   DollarSign,
   CheckCircle2,
   AlertCircle,
-  Loader2,
-  Star,
+    Star,
   Clock,
   ArrowRight,
   ExternalLink,
@@ -46,7 +45,7 @@ export const WorkforceView: React.FC<WorkforceViewProps> = ({
 }) => {
   const creatorId = user?.uid || user?.email || "creator_default";
   const [team, setTeam] = useState<FirestoreWorkforceMember[]>([]);
-  const [isLoadingTeam, setIsLoadingTeam] = useState(true);
+  const [isLoadingTeam, setIsLoadingTeam] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -68,7 +67,7 @@ export const WorkforceView: React.FC<WorkforceViewProps> = ({
       };
     }
     const fetchTeam = async () => {
-      setIsLoadingTeam(true);
+
       try {
         const data = await getCreatorWorkforce(creatorId, activeCompanyId);
         if (isMounted) {
@@ -229,7 +228,7 @@ export const WorkforceView: React.FC<WorkforceViewProps> = ({
         <div className="flex items-center justify-between pb-2 border-b border-white/5">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-white">Votre Équipe en Ligne</h3>
-            {isLoadingTeam && <Loader2 className="size-3.5 animate-spin text-[#00C805]" />}
+            {isLoadingTeam && null}
           </div>
           <span className="text-xs text-zinc-500 font-mono">{team.length} personnes</span>
         </div>
@@ -237,8 +236,8 @@ export const WorkforceView: React.FC<WorkforceViewProps> = ({
         <div className="divide-y divide-white/[0.04]">
           {isLoadingTeam ? (
             <div className="py-12 text-center text-xs text-zinc-400 flex flex-col items-center gap-2">
-              <Loader2 className="size-5 animate-spin text-[#00C805]" />
-              <span>Chargement des collaborateurs...</span>
+              null
+              <span>Aucun collaborateur disponible pour le moment</span>
             </div>
           ) : team.length === 0 ? (
             <div className="py-10 px-4 text-center space-y-3">
@@ -401,8 +400,8 @@ export const WorkforceView: React.FC<WorkforceViewProps> = ({
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="size-3.5 animate-spin" />
-                    <span>Enregistrement en cours...</span>
+                    null
+                    <span>Enregistrer</span>
                   </>
                 ) : (
                   <span>Enregistrer le membre</span>

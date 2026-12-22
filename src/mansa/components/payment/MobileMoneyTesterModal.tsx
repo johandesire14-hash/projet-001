@@ -256,7 +256,7 @@ export const MobileMoneyTesterModal: React.FC<MobileMoneyTesterModalProps> = ({
               className="py-1.5 px-3 rounded-xl bg-[#00C805] hover:bg-[#00A804] text-[#080A09] font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               {isCallingServer ? (
-                <RefreshCw className="size-3.5 animate-spin" />
+                <RefreshCw className="size-3.5 " />
               ) : (
                 <ArrowRight className="size-3.5" />
               )}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Bot, CheckCircle2, Loader2, Settings } from "lucide-react";
+import { Bot, CheckCircle2, Settings } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { Company } from "../../types";
 import {
@@ -163,8 +163,8 @@ export const AssistanceView: React.FC<AssistanceViewProps> = ({
           disabled={isSaving}
           className="ui-btn-primary inline-flex items-center justify-center gap-2 px-4 py-3 text-xs"
         >
-          {isSaving && <Loader2 className="size-3.5 animate-spin" />}
-          {isSaving ? "Enregistrement…" : "Enregistrer"}
+          {isSaving && null}
+          {isSaving ? "Enregistrer" : "Enregistrer"}
         </button>
       </div>
       {feedback && (

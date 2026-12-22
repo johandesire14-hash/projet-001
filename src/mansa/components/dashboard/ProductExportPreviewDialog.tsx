@@ -142,7 +142,7 @@ export function ProductExportPreviewDialog({
             disabled={isDownloading}
             className="rounded-lg bg-[#00C805] px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-[#00C805] disabled:cursor-wait disabled:opacity-60"
           >
-            {isDownloading ? "Préparation…" : "Télécharger"}
+            {isDownloading ? "Télécharger" : "Télécharger"}
           </button>
         </DialogFooter>
       </DialogContent>

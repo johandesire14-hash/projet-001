@@ -6,8 +6,7 @@ import {
   Save,
   CheckCircle2,
   AlertCircle,
-  Loader2,
-  LogOut,
+    LogOut,
   Building2,
   User,
   Image as ImageIcon,
@@ -186,7 +185,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       setBankIbanRib("");
       setBankAccountHolder(`${user.name.toUpperCase()} ENTREPRISE`);
       setIsWaveConfigOpen(false);
-      setIsLoadingProfile(true);
+
       try {
         const userKey = user.uid || user.email || "default";
 
@@ -533,8 +532,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <form onSubmit={handleSave} className="space-y-6">
           {isLoadingProfile && (
             <div className="flex items-center gap-2 text-xs text-zinc-400 p-2">
-              <Loader2 className="size-3.5 animate-spin text-[#00C805]" />
-              <span>Chargement des paramètres...</span>
+              null
+              <span>Paramètres</span>
             </div>
           )}
 
@@ -1189,7 +1188,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               >
                 {isSaving ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    null
                     <span>Enregistrement...</span>
                   </>
                 ) : (

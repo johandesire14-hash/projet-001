@@ -235,12 +235,12 @@ export function ActionButton({
               exit={reduceMotion ? fadeOut : arrow ? arrowOut : iconOut}
               transition={reduceMotion ? { duration: motionTokens.duration.instant } : iconEnter}
             >
-              {pending ? (
-                <span className={styles["spinner"]} />
-              ) : state === "success" ? (
-                <DrawnCheck reduced={reduceMotion} />
-              ) : (
-                <ArrowRight className={styles["arrow"]} width={17} height={17} />
+              {pending ? null : (
+                state === "success" ? (
+                  <DrawnCheck reduced={reduceMotion} />
+                ) : (
+                  <ArrowRight className={styles["arrow"]} width={17} height={17} />
+                )
               )}
             </motion.span>
           </AnimatePresence>

@@ -225,7 +225,7 @@ export const CourseReaderModal: React.FC<CourseReaderModalProps> = ({
               </div>
             ) : activeVideoSource ? (
               <div className="flex aspect-video items-center justify-center text-sm text-zinc-400">
-                Chargement de la vidéo…
+                Vidéo indisponible
               </div>
             ) : (
               <div className="flex aspect-video flex-col items-center justify-center gap-2 px-6 text-center text-zinc-400">

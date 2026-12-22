@@ -7,8 +7,7 @@ import {
   CreditCard,
   FileText,
   LifeBuoy,
-  Loader2,
-  Send,
+    Send,
 } from "lucide-react";
 import { addDoc, collection, db, getDocs, query, where } from "../../services/firebase";
 
@@ -96,7 +95,7 @@ export const ResolutionCenterPanel: React.FC<Props> = ({
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("XOF");
   const [paymentProvider, setPaymentProvider] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -106,7 +105,7 @@ export const ResolutionCenterPanel: React.FC<Props> = ({
     let active = true;
     const localRequests = readLocalRequests(userId);
     setRequests(localRequests);
-    setIsLoading(true);
+
     setLoadError(false);
 
     (async () => {
@@ -361,7 +360,7 @@ export const ResolutionCenterPanel: React.FC<Props> = ({
           disabled={isSubmitting}
           className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-3 py-2 font-semibold text-black disabled:opacity-50"
         >
-          {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+          {isSubmitting ? null : <Send className="size-4" />}
           {isSubmitting ? "Envoi…" : "Envoyer le dossier"}
         </button>
       </form>
@@ -370,7 +369,7 @@ export const ResolutionCenterPanel: React.FC<Props> = ({
         <h4 className="font-semibold text-white">Mes dossiers</h4>
         {isLoading ? (
           <div className="mt-3 flex items-center gap-2 text-zinc-400">
-            <Loader2 className="size-4 animate-spin" /> Chargement…
+            null
           </div>
         ) : requests.length === 0 ? (
           <p className="mt-3 text-[11px] text-zinc-500">Aucun dossier pour le moment.</p>

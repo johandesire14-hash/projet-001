@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { motion } from "motion/react";
 import { Search, Star, ArrowRight, Sparkles } from "lucide-react";
 import { MarketplaceItem } from "../types";
-import { MarketplaceCardSkeleton } from "./common/Skeleton";
 import { AdaptiveDensityGrid } from "./common/AdaptiveDensityGrid";
 import { CURATED_MARKETPLACE_PRODUCTS } from "../data/marketplaceData";
 import { CountryFlag } from "./common/CountryFlag";
@@ -95,11 +94,10 @@ export const MarketplaceSection: React.FC<MarketplaceSectionProps> = ({
           })}
         </div>
 
-        {/* Loading Skeleton View */}
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <MarketplaceCardSkeleton key={idx} />
+              null
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (

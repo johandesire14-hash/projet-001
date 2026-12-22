@@ -7,8 +7,7 @@ import {
   Search,
   CheckCircle2,
   AlertCircle,
-  Loader2,
-  Clock,
+    Clock,
   Send,
   Users,
   ExternalLink,
@@ -50,7 +49,7 @@ export const PartnersView: React.FC<PartnersViewProps> = ({
 }) => {
   const creatorId = user?.uid || user?.email || "creator_default";
   const [deals, setDeals] = useState<FirestorePartnerDeal[]>([]);
-  const [isLoadingDeals, setIsLoadingDeals] = useState(true);
+  const [isLoadingDeals, setIsLoadingDeals] = useState(false);
   const [activeTab, setActiveTab] = useState<"all" | "active" | "opportunities">("all");
   const [isNewDealModalOpen, setIsNewDealModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,7 +73,7 @@ export const PartnersView: React.FC<PartnersViewProps> = ({
       };
     }
     const fetchDeals = async () => {
-      setIsLoadingDeals(true);
+
       try {
         const data = await getCreatorPartners(creatorId, activeCompanyId);
         if (isMounted) {
@@ -189,7 +188,7 @@ export const PartnersView: React.FC<PartnersViewProps> = ({
 
   return (
     <div className="space-y-6 pb-20 text-white">
-      
+
       {/* 1. HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div>
@@ -293,8 +292,8 @@ export const PartnersView: React.FC<PartnersViewProps> = ({
       <div className="space-y-3">
         {isLoadingDeals ? (
           <div className="rounded-2xl border border-white/[0.08] bg-[#0c0d0e] p-12 text-center text-xs text-zinc-400 flex flex-col items-center gap-2">
-            <Loader2 className="size-5 animate-spin text-[#00C805]" />
-            <span>Chargement des partenariats...</span>
+            null
+            <span>Aucun partenariat disponible pour le moment</span>
           </div>
         ) : filteredDeals.length === 0 ? (
           <div className="rounded-2xl border border-white/[0.08] bg-[#0c0d0e] p-12 text-center space-y-3">
@@ -405,7 +404,7 @@ export const PartnersView: React.FC<PartnersViewProps> = ({
         contentClassName="max-w-lg mx-auto"
       >
         <div className="w-full rounded-2xl border border-white/10 bg-[#121316] p-6 shadow-2xl space-y-4 text-white">
-          
+
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <Handshake className="size-5 text-[#00C805]" />
@@ -499,8 +498,8 @@ export const PartnersView: React.FC<PartnersViewProps> = ({
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="size-3.5 animate-spin" />
-                    <span>Enregistrement en cours...</span>
+                    null
+                    <span>Enregistrer</span>
                   </>
                 ) : (
                   <span>Envoyer la proposition</span>

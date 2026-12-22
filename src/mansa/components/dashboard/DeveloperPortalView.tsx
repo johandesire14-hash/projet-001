@@ -102,7 +102,7 @@ export const DeveloperPortalView: React.FC<DeveloperPortalViewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -125,7 +125,7 @@ export const DeveloperPortalView: React.FC<DeveloperPortalViewProps> = ({
             className="flex items-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
           >
             {testWebhookStatus === "sending" ? (
-              <span className="size-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+              null
             ) : testWebhookStatus === "success" ? (
               <CheckCircle2 className="size-4 text-[#00C805]" />
             ) : (
@@ -178,7 +178,7 @@ export const DeveloperPortalView: React.FC<DeveloperPortalViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          
+
           {/* Production Key */}
           <div className="rounded-xl border border-white/10 bg-[#121316] p-4 space-y-2.5">
             <div className="flex items-center justify-between">
@@ -318,7 +318,7 @@ export const DeveloperPortalView: React.FC<DeveloperPortalViewProps> = ({
 
       {/* Code Snippets & SDK Docs */}
       <div className="rounded-2xl border border-white/[0.08] bg-[#0c0d0e] p-6 space-y-4">
-        
+
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-white/5">
           <div className="flex items-center gap-2">
             <Terminal className="size-4 text-[#00C805]" />
@@ -414,7 +414,7 @@ export const DeveloperPortalView: React.FC<DeveloperPortalViewProps> = ({
         contentClassName="max-w-md mx-auto"
       >
         <div className="w-full rounded-2xl border border-white/10 bg-[#121316] p-6 shadow-2xl space-y-4">
-          
+
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <Webhook className="size-5 text-[#00C805]" />

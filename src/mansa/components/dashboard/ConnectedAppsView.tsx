@@ -266,7 +266,6 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({
     }
   };
 
-  // Chargement du premier code lors de l'ouverture du wizard
   useEffect(() => {
     if (subView === "telegram_wizard" && !verifyCode) {
       fetchNewDynamicCode();
@@ -1063,7 +1062,7 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({
                   title="Régénérer un nouveau code"
                 >
                   <RefreshCw
-                    className={`size-3.5 ${isRefetching ? "animate-spin text-[#00C805]" : "text-zinc-400"}`}
+                    className="size-3.5 "
                   />
                   <span>Nouveau Code</span>
                 </button>
@@ -1140,12 +1139,12 @@ export const ConnectedAppsView: React.FC<ConnectedAppsViewProps> = ({
               ) : (
                 <div className="flex items-center justify-between text-xs text-zinc-400 font-mono">
                   <div className="flex items-center gap-2">
-                    <RefreshCw className="size-3.5 animate-spin text-[#00C805]" />
+                    <RefreshCw className="size-3.5 text-[#00C805]" />
                     <span>
-                      En attente de réception du code par le Bot Telegram en temps réel...
+                      Code Telegram
                     </span>
                   </div>
-                  <span className="text-[10px] text-zinc-500">Polling actif</span>
+                  <span className="text-[10px] text-zinc-500"></span>
                 </div>
               )}
             </div>

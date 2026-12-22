@@ -31,7 +31,7 @@ export const CreatorAffiliatesView: React.FC<Props> = ({ currency = "XOF", compa
   const creatorUid = demo ? "demo-creator" : user?.uid || "";
   const [links, setLinks] = useState<AffiliateLink[]>([]);
   const [sales, setSales] = useState<AffiliateInvitation[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedAffiliate, setSelectedAffiliate] = useState<string | null>(null);
   const [profileNames, setProfileNames] = useState<Record<string, string>>({});
@@ -41,7 +41,7 @@ export const CreatorAffiliatesView: React.FC<Props> = ({ currency = "XOF", compa
     setError("");
     if (demo) { setLinks(demo.links); setSales(demo.sales); setLoading(false); return; }
     if (!creatorUid) { setLinks([]); setSales([]); setLoading(false); return; }
-    setLoading(true);
+
     try {
       const [l, s] = await Promise.all([getAffiliateLinksForCreator(creatorUid), getCreatorAffiliateSales(creatorUid)]);
       setLinks(l); setSales(s);
@@ -98,7 +98,7 @@ export const CreatorAffiliatesView: React.FC<Props> = ({ currency = "XOF", compa
         <TabsTrigger value="management" className={affiliateTab}>Gestion</TabsTrigger>
       </TabsList>
       {error && <p role="alert" className="my-5 rounded-lg border border-destructive/30 p-4 text-sm text-destructive">{error}</p>}
-      {loading && <p role="status" className="py-8 text-sm text-muted-foreground">Chargement de vos parrains…</p>}
+      {loading && <p role="status" className="py-8 text-sm text-muted-foreground">Aucun parrainage disponible pour le moment</p>}
       {!loading && !error && <>
         <TabsContent value="dashboard" className="mt-0 space-y-8 py-6">
           <section aria-labelledby="affiliate-chart-title">

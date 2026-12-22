@@ -29,8 +29,7 @@ import {
   Receipt,
   Download,
   LifeBuoy,
-  Loader2,
-  Sun,
+    Sun,
   Moon,
 } from "lucide-react";
 import {
@@ -242,7 +241,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
         bankAccountHolder: user.name || "",
         identityAuthorized: false,
       });
-      setIsLoadingProfile(true);
+
       try {
         const profile = await getUserProfile(userId);
         if (profile && isMounted) {
@@ -734,8 +733,8 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
               {isLoadingProfile ? (
                 <div className="py-8 text-center text-xs text-zinc-400 flex flex-col items-center gap-2">
-                  <Loader2 className="size-5 animate-spin text-[#00C805]" />
-                  <span>Chargement du profil...</span>
+                  null
+                  <span>Modifier le profil</span>
                 </div>
               ) : (
                 <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -904,8 +903,8 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     >
                       {isSaving ? (
                         <>
-                          <Loader2 className="size-3.5 animate-spin" />
-                          <span>Enregistrement en cours...</span>
+                          null
+                          <span>Enregistrer</span>
                         </>
                       ) : (
                         <span>Enregistrer les modifications</span>

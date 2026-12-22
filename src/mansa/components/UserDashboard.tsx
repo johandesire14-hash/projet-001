@@ -97,13 +97,6 @@ import {
 } from "./ProductCreationStudio";
 import { AfhubLogo } from "./AfhubLogo";
 import { ConfirmActionModal } from "./common/ConfirmActionModal";
-import {
-  Skeleton,
-  DashboardMetricsSkeleton,
-  DashboardProductsSkeleton,
-  DashboardPulseSkeleton,
-  DashboardChartSkeleton,
-} from "./common/Skeleton";
 const PaymentsView = React.lazy(() =>
   import("./dashboard/PaymentsView").then((m) => ({ default: m.PaymentsView })),
 );
@@ -425,7 +418,11 @@ export const CreatorCoursesWorkspace: React.FC<{
   const [courseProductIds, setCourseProductIds] = useState<string[]>(productIds);
   const [isCourseLinkingOpen, setIsCourseLinkingOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const courseScopeProductIds = useMemo(() => products.map((product) => product.id), [products]);
+  const [courseToDelete, setCourseToDelete] = useState<CreatorCourse | null>(null);
+  const courseScopeProductIds = useMemo(
+    () => Array.from(new Set(products.map((product) => product.id).filter(Boolean))),
+    [products],
+  );
   useEffect(() => {
     setCourseProductIds(productIds);
   }, [productIds]);
@@ -493,6 +490,21 @@ export const CreatorCoursesWorkspace: React.FC<{
   const linkedProducts = products.filter((product) =>
     courses.some((course) => course.offerId === product.id),
   );
+  const deleteCourse = async () => {
+    if (!courseToDelete) return;
+    const relatedCourses = courses.filter(
+      (course) =>
+        course.title === courseToDelete.title && course.description === courseToDelete.description,
+    );
+    await Promise.all(
+      relatedCourses.map((course) =>
+        deleteCreatorCourseFromOffer({ offerId: course.offerId, courseRowId: course.id }),
+      ),
+    );
+    const deletedIds = new Set(relatedCourses.map((course) => course.id));
+    setCourses((current) => current.filter((course) => !deletedIds.has(course.id)));
+    setCourseToDelete(null);
+  };
   const activeChapter = chapters.find((chapter) => chapter.id === activeChapterId) || null;
   const activeVideoFile = activeChapter ? selectedVideoFiles[activeChapter.id] : undefined;
   const newChapter = (index: number): CourseChapter => ({
@@ -663,7 +675,7 @@ export const CreatorCoursesWorkspace: React.FC<{
             <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
               {products.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-white/10 bg-[#0c0d0e] p-4 text-xs leading-relaxed text-zinc-400">
-                  Créez d’abord une offre dans cette entreprise pour pouvoir ajouter un cours.
+                  Aucune offre disponible dans cette entreprise pour le moment.
                 </p>
               ) : (
                 products.map((product) => {
@@ -944,7 +956,7 @@ export const CreatorCoursesWorkspace: React.FC<{
                   disabled={!title.trim() || isSaving}
                   className="rounded-xl bg-[#00C805] px-5 py-2.5 text-xs font-bold text-black disabled:opacity-40"
                 >
-                  {isSaving ? "Enregistrement…" : "Enregistrer le cours"}
+                  {isSaving ? "Enregistrer" : "Enregistrer le cours"}
                 </button>
               </div>
             </main>
@@ -970,10 +982,7 @@ export const CreatorCoursesWorkspace: React.FC<{
           </p>
         </div>
       </div>
-      {isLoadingCourses ? (
-        <p className="text-sm text-zinc-400">Chargement des cours…</p>
-      ) : (
-        <div className="space-y-6">
+      <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <button
               onClick={startNewCourse}
@@ -995,26 +1004,49 @@ export const CreatorCoursesWorkspace: React.FC<{
                 </span>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {productCourses.map((course) => (
-                    <button
+                    <div
                       key={course.id}
-                      onClick={() => editCourse(course)}
-                      className="min-h-44 rounded-xl border border-white/10 bg-[#121316] p-4 text-left hover:border-[#00C805]/50"
+                      className="relative min-h-44 rounded-xl border border-white/10 bg-[#121316] p-4 text-left hover:border-[#00C805]/50"
                     >
-                      <div className="flex size-10 items-center justify-center rounded-lg bg-[#00C805]/15 text-[#8DF5BC]">
-                        <GraduationCap className="size-5" />
-                      </div>
-                      <div className="mt-5 text-sm font-bold text-white">{course.title}</div>
-                      <div className="mt-1 text-xs text-zinc-500">
-                        {course.chapters.length} chapitre(s)
-                      </div>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => editCourse(course)}
+                        className="block w-full text-left"
+                      >
+                        <div className="flex size-10 items-center justify-center rounded-lg bg-[#00C805]/15 text-[#8DF5BC]">
+                          <GraduationCap className="size-5" />
+                        </div>
+                        <div className="mt-5 pr-10 text-sm font-bold text-white">{course.title}</div>
+                        <div className="mt-1 text-xs text-zinc-500">
+                          {course.chapters.length} chapitre(s)
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Supprimer le cours"
+                        title="Supprimer le cours"
+                        onClick={() => setCourseToDelete(course)}
+                        className="absolute right-3 top-3 rounded-lg p-2 text-zinc-500 hover:bg-red-500/10 hover:text-red-300"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
                   ))}
                 </div>
               </section>
             );
           })}
         </div>
-      )}
+      <ConfirmActionModal
+        isOpen={Boolean(courseToDelete)}
+        onClose={() => setCourseToDelete(null)}
+        onConfirm={deleteCourse}
+        title="Supprimer ce cours ?"
+        description="Le cours et ses chapitres seront supprimés de toutes les offres auxquelles ce cours est lié."
+        itemName={courseToDelete?.title}
+        itemType="Cours"
+        confirmButtonText="Supprimer le cours"
+      />
     </div>
   );
 };
@@ -1974,11 +2006,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     }
 
     if (tab === activeNav) return;
-    setIsTabLoading(true);
     setActiveNav(tab);
-    setTimeout(() => {
-      setIsTabLoading(false);
-    }, 380);
   };
 
   // Sync real-time African pulse feed strictly from real Firestore transactions
@@ -2040,7 +2068,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           setSelectedPrivateConversationId((current) =>
             current && next.some((conversation) => conversation.id === current)
               ? current
-              : next[0]?.id || null,
+              : null,
           );
         }
       } catch (error) {
@@ -2419,16 +2447,17 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               if (!creatorCompany) return null;
               const creatorKey = user?.uid || user?.email || "local-user";
               const companyProducts = filterByCompanyId(productsList, creatorCompany.id);
+              const memberCourseProducts = [
+                ...companyProducts,
+                ...productsList.filter(
+                  (product) =>
+                    productIds.includes(product.id) &&
+                    !companyProducts.some((item) => item.id === product.id),
+                ),
+              ];
               return (
                 <React.Suspense
-                  fallback={
-                    <div
-                      className="rounded-2xl border border-white/10 bg-[#0c0d0e] p-8 text-center text-sm text-zinc-300"
-                      role="status"
-                    >
-                      Chargement de l’application…
-                    </div>
-                  }
+                  fallback={null}
                 >
                   {app === "courses" ? (
                     <CreatorCoursesWorkspace
@@ -2436,7 +2465,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       creatorId={creatorKey}
                       companyId={creatorCompany.id}
                       productIds={productIds}
-                      products={companyProducts}
+                      products={memberCourseProducts}
                       onBack={onBack}
                     />
                   ) : (
@@ -3328,13 +3357,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "accueil" &&
               (isTabLoading ? (
                 <div className="space-y-6 max-w-[1400px]">
-                  <DashboardMetricsSkeleton />
+                  null
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <div className="lg:col-span-8">
-                      <DashboardChartSkeleton />
+                      null
                     </div>
                     <div className="lg:col-span-4">
-                      <DashboardPulseSkeleton />
+                      null
                     </div>
                   </div>
                 </div>
@@ -4238,11 +4267,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "messages" &&
               (isTabLoading ? (
                 <div className="max-w-3xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
-                <div className="mansa-keyboard-scroll mx-auto flex h-[calc(100dvh-140px)] max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121316]">
-                  <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#16171b] px-4 py-3 sm:px-5">
+                <div className="mansa-keyboard-scroll mx-auto flex h-[calc(100dvh-140px)] max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#222429] bg-[#050505]">
+                  <header className="flex shrink-0 items-center justify-between border-b border-[#222429] bg-[#050505] px-4 py-3 sm:px-5">
                     <div className="flex items-center gap-3">
                       <div>
                         <h1 className="text-sm font-bold text-white">Message</h1>
@@ -4254,16 +4283,16 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </header>
                   <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[300px_1fr]">
                     <aside
-                      className={`min-h-0 border-b border-white/10 lg:border-b-0 lg:border-r ${selectedPrivateConversationId ? "hidden lg:block" : "block"}`}
+                      className={`min-h-0 border-b border-[#222429] bg-[#050505] lg:border-b-0 lg:border-r ${selectedPrivateConversationId ? "hidden lg:block" : "block"}`}
                     >
-                      <div className="space-y-2 border-b border-white/10 p-3">
+                      <div className="space-y-2 border-b border-[#222429] bg-[#050505] p-3">
                         <div className="relative">
                           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
                           <input
                             value={messageSearchQuery}
                             onChange={(event) => setMessageSearchQuery(event.target.value)}
                             placeholder="Rechercher…"
-                            className="w-full rounded-xl border border-white/10 bg-[#0c0d0e] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[#00C805]"
+                            className="w-full rounded-2xl border border-[#222429] bg-[#111214] py-2.5 pl-9 pr-3 text-base text-white outline-none focus:border-[#00C805]"
                           />
                         </div>
                         <select
@@ -4271,7 +4300,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                           onChange={(event) =>
                             setMessageSortOrder(event.target.value as "recent" | "oldest")
                           }
-                          className="rounded-lg border border-white/10 bg-[#0c0d0e] px-2.5 py-2 text-[11px] text-zinc-300 outline-none"
+                          className="rounded-2xl border border-[#222429] bg-[#111214] px-2.5 py-2 text-base text-zinc-300 outline-none"
                         >
                           <option value="recent">Dernière activité</option>
                           <option value="oldest">Plus ancienne</option>
@@ -4427,7 +4456,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                                 rows={2}
                                 placeholder="Écrire un message…"
                                 enterKeyHint="send"
-                                className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-[#101114] p-3 text-xs text-white outline-none focus:border-[#00C805]"
+                                className="min-w-0 flex-1 resize-none rounded-xl border border-[#222429] bg-[#111214] p-3 text-base text-white outline-none focus:border-[#00C805]"
                               />
                               <button
                                 type="submit"
@@ -4449,7 +4478,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "paiements" &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <PaymentsView
@@ -4465,7 +4494,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "clients" &&
               (isTabLoading ? (
                 <div className="w-full space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <CustomersView
@@ -4481,13 +4510,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "assistance" &&
               (isTabLoading ? (
                 <div className="w-full space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <React.Suspense
                   fallback={
                     <div className="w-full space-y-5">
-                      <DashboardProductsSkeleton />
+                      null
                     </div>
                   }
                 >
@@ -4506,10 +4535,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "affilies" &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : activeWorkspaceId !== "personnel" ? (
-                <React.Suspense fallback={<DashboardProductsSkeleton />}>
+                <React.Suspense fallback={null}>
                   <CreatorAffiliatesView
                     key={activeWorkspaceId}
                     currency={currency}
@@ -4549,18 +4578,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 }}
               >
                 <React.Suspense
-                  fallback={
-                    <div
-                      className="rounded-2xl border border-white/10 bg-[#0c0d0e] p-8 text-center text-sm text-zinc-300"
-                      role="status"
-                    >
-                      Chargement de l’application…
-                    </div>
-                  }
+                  fallback={null}
                 >
                   {isTabLoading ? (
                     <div className="max-w-7xl mx-auto space-y-5">
-                      <DashboardProductsSkeleton />
+                      null
                     </div>
                   ) : creatorAppWorkflow ? (
                     !activeCompany || activeCompany.id !== creatorAppWorkflow.companyId ? (
@@ -4589,7 +4611,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         creatorId={user?.uid || user?.email || "local-user"}
                         companyId={activeCompany.id}
                         productIds={creatorAppWorkflow.productIds}
-                        products={contextProducts}
+                        products={[
+                          ...contextProducts,
+                          ...productsList.filter(
+                            (product) =>
+                              creatorAppWorkflow.productIds.includes(product.id) &&
+                              !contextProducts.some((item) => item.id === product.id),
+                          ),
+                        ]}
                         onBack={() => {
                           const shouldReturnToMemberSpace = Boolean(
                             creatorAppWorkflow.returnToMemberSpace,
@@ -4660,7 +4689,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "telegram_app" &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <ConnectedAppsView
@@ -4681,7 +4710,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "discord_app" &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <ConnectedAppsView
@@ -4702,7 +4731,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "decouvrir" &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <DiscoverCreatorsView
@@ -4716,7 +4745,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {activeNav === "parametres_compte" &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <SettingsView
@@ -4738,7 +4767,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               activeCompany &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <SettingsView
@@ -4760,7 +4789,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               activeNav === "equipe") &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <WorkforceView
@@ -4777,7 +4806,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {(activeNav === "partenaires" || activeNav === "partners") &&
               (isTabLoading ? (
                 <div className="max-w-7xl mx-auto space-y-5">
-                  <DashboardProductsSkeleton />
+                  null
                 </div>
               ) : (
                 <PartnersView

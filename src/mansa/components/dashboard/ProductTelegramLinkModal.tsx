@@ -172,7 +172,7 @@ export const ProductTelegramLinkModal: React.FC<ProductTelegramLinkModalProps> =
         {...contentProps}
         className="w-full max-w-xl rounded-3xl border border-white/10 bg-[#0c0d10] text-white shadow-2xl overflow-hidden flex flex-col max-h-[90vh] cursor-default"
       >
-        
+
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#12141a]">
           <div className="flex items-center gap-3">
@@ -198,7 +198,7 @@ export const ProductTelegramLinkModal: React.FC<ProductTelegramLinkModalProps> =
 
         {/* Content */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
-          
+
           {/* Toast de succès */}
           {successToast && (
             <div className="p-3 rounded-xl bg-[#00C805]/15 border border-[#00C805]/30 text-[#00C805] text-xs font-semibold flex items-center gap-2 animate-in fade-in">
@@ -377,7 +377,7 @@ export const ProductTelegramLinkModal: React.FC<ProductTelegramLinkModalProps> =
                         className="p-1 rounded bg-white/5 text-zinc-400 hover:text-white cursor-pointer"
                         title="Nouveau code"
                       >
-                        <RefreshCw className={`size-3 ${isGeneratingCode ? "animate-spin" : ""}`} />
+                        <RefreshCw className="size-3 " />
                       </button>
                       <button
                         type="button"
@@ -405,8 +405,8 @@ export const ProductTelegramLinkModal: React.FC<ProductTelegramLinkModalProps> =
                     Le bot confirme la réception instantanément dans le canal. Votre canal apparaîtra aussitôt sélectionné ci-dessus !
                   </p>
                   <div className="flex items-center gap-2 text-[10px] text-zinc-400 pt-1 font-mono">
-                    <RefreshCw className="size-3 animate-spin text-[#00C805]" />
-                    <span>En attente de réception du code par @MansaAccess_Bot...</span>
+                    <RefreshCw className="size-3 text-[#00C805]" />
+                    <span>Code Telegram</span>
                   </div>
                 </div>
               </div>

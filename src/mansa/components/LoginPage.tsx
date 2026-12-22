@@ -245,8 +245,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             >
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
-                  <span className="size-3.5 rounded-full border-2 border-black border-t-transparent animate-spin" />
-                  <span>Chargement...</span>
+                  null
+                  <span></span>
                 </span>
               ) : (
                 <>

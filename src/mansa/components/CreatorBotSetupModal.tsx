@@ -197,7 +197,7 @@ export const CreatorBotSetupModal: React.FC<CreatorBotSetupModalProps> = ({
         {...contentProps}
         className="w-full max-w-2xl rounded-3xl border border-white/10 bg-[#0c0d10] text-white shadow-2xl overflow-hidden flex flex-col max-h-[90vh] cursor-default"
       >
-        
+
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#12141a]">
           <div className="flex items-center gap-3">
@@ -270,7 +270,7 @@ export const CreatorBotSetupModal: React.FC<CreatorBotSetupModalProps> = ({
 
         {/* Body Content */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1 text-xs">
-          
+
           {verifiedToast && (
             <div className="p-3 rounded-xl bg-[#00C805]/15 border border-[#00C805]/30 text-[#00C805] text-xs font-semibold flex items-center gap-2 animate-in fade-in">
               <CheckCircle2 className="size-4 shrink-0" />
@@ -281,7 +281,7 @@ export const CreatorBotSetupModal: React.FC<CreatorBotSetupModalProps> = ({
           {/* TAB 1: TELEGRAM SETUP (Primary focus) */}
           {activeTab === "telegram" && (
             <div className="space-y-5">
-              
+
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
                 <div>
                   <span className="font-bold text-white text-xs block">Activer la synchronisation Telegram</span>
@@ -306,7 +306,7 @@ export const CreatorBotSetupModal: React.FC<CreatorBotSetupModalProps> = ({
 
               {telegramEnabled && (
                 <div className="space-y-4">
-                  
+
                   {/* SCHÉMA SIMPLE 3 ÉTAPES */}
                   <div className="rounded-2xl border border-[#229ED9]/30 bg-[#0d1720] p-4 space-y-3">
                     <div className="flex items-center justify-between border-b border-white/10 pb-2">
@@ -361,7 +361,7 @@ export const CreatorBotSetupModal: React.FC<CreatorBotSetupModalProps> = ({
                               className="p-1 text-zinc-400 hover:text-white"
                               title="Nouveau code"
                             >
-                              <RefreshCw className={`size-3 ${isGeneratingCode ? "animate-spin" : ""}`} />
+                              <RefreshCw className="size-3 " />
                             </button>
                             <button
                               type="button"
@@ -441,7 +441,7 @@ export const CreatorBotSetupModal: React.FC<CreatorBotSetupModalProps> = ({
           {/* TAB 2: DISCORD SETUP */}
           {activeTab === "discord" && (
             <div className="space-y-5">
-              
+
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
                 <div>
                   <span className="font-bold text-white text-xs block">Activer la synchronisation Discord</span>
@@ -466,7 +466,7 @@ export const CreatorBotSetupModal: React.FC<CreatorBotSetupModalProps> = ({
 
               {discordEnabled && (
                 <div className="space-y-4 pt-1">
-                  
+
                   {/* Step 1: Invite Bot */}
                   <div className="p-4 rounded-xl bg-[#171922] border border-[#5865F2]/30 space-y-3">
                     <div className="flex items-center justify-between">

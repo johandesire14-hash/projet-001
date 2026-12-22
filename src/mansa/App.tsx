@@ -11,7 +11,6 @@ import { useAuth } from "./context/AuthContext";
 import { saveProductToFirestore } from "./services/dbService";
 import { purgeLegacyDemoData } from "./utils/storage";
 import { getSavedCompanies } from "./utils/companyStorage";
-import { AppLoadingScreen } from "./components/common/AppLoadingScreen";
 
 const UserDashboard = lazy(() =>
   import("./components/UserDashboard").then((module) => ({ default: module.UserDashboard })),
@@ -123,11 +122,11 @@ export default function App({ openStudioOnMount = false }: { openStudioOnMount?:
     await logout();
   };
 
-  if (!currentUser) return <AppLoadingScreen />;
+  if (!currentUser) return null;
 
   return (
     <>
-      <Suspense fallback={<AppLoadingScreen />}>
+      <Suspense fallback={null}>
         <UserDashboard
           user={currentUser}
           onLogout={handleLogout}

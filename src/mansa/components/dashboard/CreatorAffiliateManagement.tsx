@@ -144,7 +144,7 @@ export function CreatorAffiliateManagement({
                       disabled={!onUpdateRate || isSaving}
                     >
                       {feedback?.id === offer.id && !feedback.error ? <Check /> : <Save />}
-                      {isSaving ? "Enregistrement…" : "Enregistrer"}
+                      {isSaving ? "Enregistrer" : "Enregistrer"}
                     </Button>
                   </div>
                   {feedback?.id === offer.id && (

@@ -88,6 +88,8 @@ describe("AccountPortfolioTab withdrawal request", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Wave/ }));
     fireEvent.change(screen.getByLabelText("Montant du retrait"), { target: { value: "50000" } });
+    fireEvent.change(screen.getByPlaceholderText("Votre prénom"), { target: { value: "Johan" } });
+    fireEvent.change(screen.getByPlaceholderText("Votre nom"), { target: { value: "Désiré" } });
     fireEvent.change(screen.getByPlaceholderText("Numéro sans indicatif"), {
       target: { value: "0700000000" },
     });

@@ -170,7 +170,7 @@ export const PaymentMethodsTemplate: React.FC<PaymentMethodsTemplateProps> = ({
             disabled={isSaving}
             className="ui-btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60"
           >
-            {isSaving ? "Enregistrement…" : "Enregistrer"}
+            {isSaving ? "Enregistrer" : "Enregistrer"}
           </button>
         </div>
       </div>

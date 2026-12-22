@@ -22,13 +22,13 @@ export const Route = createFileRoute("/affiliate/$code")({
 function PublicAffiliateLandingPage() {
   const { code } = Route.useParams();
   const [result, setResult] = useState<PublicAffiliateProduct | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
     setResult(null);
-    setLoading(true);
+
     setError("");
     resolvePublicAffiliateCode(code)
       .then((resolved) => {
@@ -79,7 +79,7 @@ export function AffiliateLandingContent({
             role="status"
             className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-zinc-300"
           >
-            Chargement des informations du produit…
+            Informations du produit
           </p>
         ) : error ? (
           <div

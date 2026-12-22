@@ -513,8 +513,8 @@ export const CustomerPurchasesView: React.FC<CustomerPurchasesViewProps> = ({
                           >
                             {isGeneratingTgLink ? (
                               <>
-                                <RefreshCw className="size-4 animate-spin" />
-                                <span>Génération du lien unique...</span>
+                                <RefreshCw className="size-4 " />
+                                <span>Générer le lien</span>
                               </>
                             ) : (
                               <>
@@ -736,8 +736,8 @@ export const CustomerPurchasesView: React.FC<CustomerPurchasesViewProps> = ({
                           >
                             {isClaimingDiscord ? (
                               <>
-                                <RefreshCw className="size-4 animate-spin" />
-                                <span>Attribution des rôles en cours...</span>
+                                <RefreshCw className="size-4 " />
+                                <span>Attribuer les rôles</span>
                               </>
                             ) : (
                               <>

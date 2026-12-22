@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Clock3, FileCheck2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock3, FileCheck2 } from "lucide-react";
 import { addDoc, collection, db, getDoc, doc, setDoc } from "../../services/firebase";
 import { getUserProfile, updateUserProfile } from "../../services/dbService";
 import { getUserFacingErrorMessage } from "../../utils/userFacingError";
@@ -19,7 +19,7 @@ export const AccountVerificationPanel: React.FC<Props> = ({ userId }) => {
   const [documentType, setDocumentType] = useState("cni");
   const [documentNumber, setDocumentNumber] = useState("");
   const [notes, setNotes] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -65,8 +65,6 @@ export const AccountVerificationPanel: React.FC<Props> = ({ userId }) => {
   };
 
   const current = statusCopy[status];
-  if (isLoading) return <div className="flex items-center gap-2 text-xs text-zinc-400"><Loader2 className="size-4 animate-spin" /> Chargement du statut...</div>;
-
   return <div className="space-y-3 text-xs">
     <div className="rounded-xl border border-white/[0.08] bg-[#14161b] p-4">
       <div className="flex items-start gap-3">

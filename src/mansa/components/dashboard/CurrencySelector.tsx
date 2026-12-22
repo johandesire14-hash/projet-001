@@ -3,8 +3,7 @@ import React, { useEffect, useState } from "react";
 import {
   Check,
   ChevronDown,
-  Loader2,
-  MapPin,
+    MapPin,
   Search,
 } from "lucide-react";
 import {
@@ -162,7 +161,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
                 aria-label="Détecter automatiquement le pays et la devise"
                 className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-[#00C805]/10 hover:text-[#00C805] disabled:cursor-wait"
               >
-                {isLocating ? <Loader2 className="size-3.5 animate-spin text-[#00C805]" /> : <MapPin className="size-3.5" />}
+                {isLocating ? null : <MapPin className="size-3.5" />}
               </button>
             </div>
 

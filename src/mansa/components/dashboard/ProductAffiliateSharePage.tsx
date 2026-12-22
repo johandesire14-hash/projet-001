@@ -337,7 +337,7 @@ export const ProductAffiliateSharePage: React.FC<ProductAffiliateSharePageProps>
                   </p>
                 ) : historyLoading ? (
                   <p role="status" className="text-sm text-zinc-400">
-                    Chargement de l’historique…
+                    Historique des parrainages
                   </p>
                 ) : historyError ? (
                   <p role="alert" className="text-sm text-rose-200">

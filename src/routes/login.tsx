@@ -54,7 +54,7 @@ function AuthLoader({ error, onRetry }: { error?: string; onRetry?: () => void }
       ) : (
         <>
           <div className="size-12 rounded-2xl bg-[#15181b] border border-white/10 flex items-center justify-center">
-            <div className="size-5 rounded-full border-2 border-[#00C805] border-t-transparent animate-spin" />
+            <div className="size-5 rounded-full border-2 border-[#00C805] border-t-transparent " />
           </div>
           <p className="text-xs font-mono text-[#9ba3aa]">Mansa · Initialisation sécurisée...</p>
         </>

@@ -67,17 +67,5 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
     </header>
-    {!minimal && (
-      <div className="afhub-announcement flex min-h-11 items-center justify-center bg-primary px-4 py-2 text-primary-foreground">
-        <button
-          type="button"
-          onClick={onOpenMarketplace}
-          className="flex items-center justify-center gap-2 text-center text-xs font-semibold sm:text-sm"
-        >
-          <span>Formations, fichiers et communautés, au même endroit.</span>
-          <ArrowRight className="size-4 shrink-0" />
-        </button>
-      </div>
-    )}
   </>
 );

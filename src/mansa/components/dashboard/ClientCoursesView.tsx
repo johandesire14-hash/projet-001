@@ -150,8 +150,8 @@ export const ClientCoursesView: React.FC<ClientCoursesViewProps> = ({
 
           {loading ? (
             <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-zinc-400">
-              <span className="size-4 animate-spin rounded-full border-2 border-[#00C805] border-t-transparent" />{" "}
-              Chargement de vos cours…
+              null{" "}
+              Aucun cours disponible pour le moment
             </div>
           ) : courses.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.025] px-6 py-16 text-center">

@@ -138,7 +138,7 @@ export const MansaAutomationView: React.FC<{ lang: "fr" | "en" }> = ({ lang }) =
 
   // Déclencher le simulateur de Webhook KPAY
   const handleSimulateWebhook = async (statusOverride?: "active" | "expired" | "cancelled") => {
-    setIsLoading(true);
+
     const targetStatus = statusOverride || simStatus;
     const payload = {
       user_id: simUserId,
@@ -178,7 +178,7 @@ export const MansaAutomationView: React.FC<{ lang: "fr" | "en" }> = ({ lang }) =
 
   // Test direct Discord Role
   const handleTestDiscord = async (action: "grant" | "revoke") => {
-    setIsLoading(true);
+
     try {
       const res = await fetch(`/api/mansa/discord/test-${action}`, {
         method: "POST",
@@ -203,7 +203,7 @@ export const MansaAutomationView: React.FC<{ lang: "fr" | "en" }> = ({ lang }) =
 
   // Test direct Telegram
   const handleTestTelegramInvite = async () => {
-    setIsLoading(true);
+
     try {
       const res = await fetch("/api/mansa/telegram/test-invite", {
         method: "POST",
@@ -228,7 +228,7 @@ export const MansaAutomationView: React.FC<{ lang: "fr" | "en" }> = ({ lang }) =
   };
 
   const handleTestTelegramRevoke = async () => {
-    setIsLoading(true);
+
     try {
       const res = await fetch("/api/mansa/telegram/test-revoke", {
         method: "POST",
@@ -251,7 +251,7 @@ export const MansaAutomationView: React.FC<{ lang: "fr" | "en" }> = ({ lang }) =
 
   // Exécuter le scan cron
   const handleRunCron = async () => {
-    setIsLoading(true);
+
     try {
       const res = await fetch("/api/mansa/cron/run", { method: "POST" });
       await res.json();
@@ -612,7 +612,7 @@ export const MansaAutomationView: React.FC<{ lang: "fr" | "en" }> = ({ lang }) =
               disabled={isLoading}
               className="w-full ui-btn-primary py-3 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
-              {isLoading ? <RefreshCw className="size-4 animate-spin" /> : <Send className="size-4" />}
+              {isLoading ? <RefreshCw className="size-4 " /> : <Send className="size-4" />}
               <span>Envoyer le Webhook Signé HMAC SHA-256</span>
             </button>
           </div>
@@ -699,7 +699,7 @@ export const MansaAutomationView: React.FC<{ lang: "fr" | "en" }> = ({ lang }) =
                 disabled={isLoading}
                 className="ui-btn-primary px-3.5 py-2 text-xs flex items-center gap-2 cursor-pointer"
               >
-                <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
+                <RefreshCw className="size-3.5 " />
                 <span>Exécuter le scan d'expiration immédiat</span>
               </button>
             </div>

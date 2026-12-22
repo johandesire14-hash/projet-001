@@ -515,7 +515,7 @@ export const FilesWorkspace: React.FC<FilesWorkspaceProps> = ({
               onClick={() => void handleAddFile()}
               className="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isSaving ? "Enregistrement…" : "Ajouter le fichier"}
+              {isSaving ? "Enregistrer" : "Ajouter le fichier"}
             </button>
           </div>
         </div>
@@ -589,7 +589,7 @@ export const FilesWorkspace: React.FC<FilesWorkspaceProps> = ({
               className="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSaving
-                ? "Enregistrement…"
+                ? "Enregistrer"
                 : editMode === "rename"
                   ? "Enregistrer le nom"
                   : "Remplacer le fichier"}

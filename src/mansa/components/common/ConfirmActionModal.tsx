@@ -282,8 +282,8 @@ export const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
           >
             {isProcessing ? (
               <>
-                <span className="size-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                <span>{lang === "fr" ? "Suppression en cours..." : "Deleting..."}</span>
+                null
+                <span>{lang === "fr" ? "Supprimer" : "Deleting..."}</span>
               </>
             ) : (
               <>

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React, { useState, useEffect } from "react";
-import { MapPin, Check, X, Compass, Loader2 } from "lucide-react";
+import { MapPin, Check, X, Compass } from "lucide-react";
 import { requestUserLocation, getStoredCountry, SUPPORTED_COUNTRIES } from "../../utils/geolocation";
 import type { SupportedCountry } from "../../utils/geolocation";
 import type { CurrencyCode } from "../../utils/currency";
@@ -40,7 +40,7 @@ export const ContextualLocationPrompt: React.FC<ContextualLocationPromptProps> =
   }, []);
 
   const handleRequestLocation = async () => {
-    setIsLoading(true);
+
     setFeedbackMsg(null);
     try {
       const result = await requestUserLocation();
@@ -98,7 +98,7 @@ export const ContextualLocationPrompt: React.FC<ContextualLocationPromptProps> =
           title={lang === "fr" ? "Calibrer ma localisation" : "Calibrate location"}
         >
           {isLoading ? (
-            <Loader2 className="size-3.5 text-[#00C805] animate-spin" />
+            null
           ) : (
             <MapPin className="size-3.5 text-[#00C805]" />
           )}
@@ -124,15 +124,15 @@ export const ContextualLocationPrompt: React.FC<ContextualLocationPromptProps> =
         title={lang === "fr" ? "Détecter ma position géographique" : "Detect user location"}
       >
         {isLoading ? (
-          <Loader2 className="size-3.5 text-[#00C805] animate-spin" />
+          null
         ) : (
           <Compass className="size-3.5 text-[#00C805]" />
         )}
         <span>
           {isLoading
             ? lang === "fr"
-              ? "Localisation..."
-              : "Locating..."
+              ? "Localiser"
+              : "Detect"
             : detectedCountry
             ? `${detectedCountry.flag} ${detectedCountry.nameFr || detectedCountry.nameEn}`
             : lang === "fr"
@@ -151,7 +151,7 @@ export const ContextualLocationPrompt: React.FC<ContextualLocationPromptProps> =
         <div className="flex items-start gap-3">
           <div className="size-9 rounded-xl bg-[#00C805]/20 text-[#00C805] border border-[#00C805]/30 flex items-center justify-center shrink-0 mt-0.5">
             {isLoading ? (
-              <Loader2 className="size-4 animate-spin" />
+              null
             ) : detectedCountry ? (
               <span className="text-base">{detectedCountry.flag}</span>
             ) : (
@@ -186,8 +186,8 @@ export const ContextualLocationPrompt: React.FC<ContextualLocationPromptProps> =
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="size-3.5 animate-spin" />
-                    <span>{lang === "fr" ? "Détection..." : "Locating..."}</span>
+                    null
+                    <span>{lang === "fr" ? "Détecter" : "Detect"}</span>
                   </>
                 ) : (
                   <>

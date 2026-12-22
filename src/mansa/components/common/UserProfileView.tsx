@@ -3,8 +3,7 @@ import { ProfileImage } from "./ProfileImage";
 import React, { useEffect, useState } from "react";
 import {
   DollarSign,
-  Loader2,
-  MapPin,
+    MapPin,
 } from "lucide-react";
 import { getUserProfile, subscribeToCreatorTransactions } from "../../services/dbService";
 import { supabase } from "../../services/supabase";
@@ -24,7 +23,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   fallbackEmail,
   onBack,
 }) => {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [ownedSpaces, setOwnedSpaces] = useState<any[]>([]);
   const [joinedCommunities, setJoinedCommunities] = useState<any[]>([]);
@@ -86,7 +85,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       </div>
       {loading ? (
         <div className="flex flex-1 items-center justify-center gap-2 text-xs text-zinc-400">
-          <Loader2 className="size-4 animate-spin text-[#00C805]" /> Chargement du profil…
+
         </div>
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">

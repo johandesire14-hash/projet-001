@@ -111,8 +111,8 @@ export const ClientFilesView: React.FC<ClientFilesViewProps> = ({
 
           {loading ? (
             <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-zinc-400">
-              <span className="size-4 animate-spin rounded-full border-2 border-[#00C805] border-t-transparent" />{" "}
-              Chargement de votre bibliothèque…
+              null{" "}
+              Aucun fichier disponible pour le moment
             </div>
           ) : (
             <>
