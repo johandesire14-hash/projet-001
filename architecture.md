@@ -2,7 +2,7 @@
 
 ## Architecture technique
 
-Application web React + TanStack Start, servie en développement par Vite sur le port 3000. Le rendu SSR et le routage TanStack sont conservés tels qu’importés. Les dépendances et scripts existants sont conservés ; aucune réécriture de la structure applicative n’est introduite pour l’import.
+Application web React + TanStack Start, servie en développement par Vite sur le port 8080 dans l’environnement Manus actuel. Le rendu SSR et le routage TanStack sont conservés tels qu’importés. Les dépendances et scripts existants sont conservés ; aucune réécriture de la structure applicative n’est introduite pour l’import.
 
 ## Données et intégrations
 
@@ -16,4 +16,9 @@ Le design importé est la source de vérité : fond sombre, vert d’action cent
 
 ## Aperçu
 
-Le serveur de développement est déclaré dans la configuration Webdev avec la commande `pnpm run dev --host 0.0.0.0 --port 3000` et le manifeste `public/manus-routes.json` recense les routes applicatives existantes.
+Le serveur de développement est déclaré dans la configuration Webdev avec la commande `pnpm run dev --host 0.0.0.0` et le port runtime 8080 ; le manifeste `public/manus-routes.json` recense les routes applicatives existantes.
+
+
+## Vue Analytique créateur
+
+La vue `CreatorAnalyticsView` est chargée à la demande dans l’onglet `analytique` de `UserDashboard`. Elle reçoit les transactions et produits déjà filtrés par l’espace actif, conserve l’état réel vide sans données fictives et expose des états de simulation uniquement pour la validation visuelle. Les montants sont normalisés en USD pour les calculs puis reformattés dans la devise de l’espace. Le rendu graphique SVG reste léger, avec infobulle synchronisée au survol/clic, et le journal conserve toutes les lignes via tri et pagination. Les classes Tailwind existantes réutilisent les surfaces sombres et le vert actif `#00C805`, avec une grille responsive et une variante carte pour les lignes mobiles.

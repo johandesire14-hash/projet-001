@@ -141,8 +141,8 @@ const ConnectedAppsView = React.lazy(() =>
 const FilesWorkspace = React.lazy(() =>
   import("./dashboard/FilesWorkspace").then((m) => ({ default: m.FilesWorkspace })),
 );
-const RevenueAnalyticsChart = React.lazy(() =>
-  import("./dashboard/RevenueAnalyticsChart").then((m) => ({ default: m.RevenueAnalyticsChart })),
+const CreatorAnalyticsView = React.lazy(() =>
+  import("./dashboard/CreatorAnalyticsView").then((m) => ({ default: m.CreatorAnalyticsView })),
 );
 import {
   CurrencyCode,
@@ -3590,23 +3590,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
             {/* VIEW: ANALYTIQUE */}
             {activeNav === "analytique" && (
-              <div className="mx-auto max-w-[1400px] space-y-6">
-                <div id="tour-revenue-analytics" className="space-y-3">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">Analyse des revenus numériques</h2>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      Vue détaillée des 30 derniers jours, convertie dans la devise sélectionnée.
-                    </p>
-                  </div>
-                  <RevenueAnalyticsChart
-                    lang={lang}
-                    currentBalance={activeBalance}
-                    currentCurrency={currency}
-                    onSelectCurrency={setCurrency}
-                    transactions={contextTransactions}
-                  />
-                </div>
-              </div>
+              <CreatorAnalyticsView
+                lang={lang}
+                currentCurrency={currency}
+                transactions={contextTransactions}
+                products={contextProducts}
+              />
             )}
 
             {/* VIEW: PRODUITS (Matching exact UI of Image 1) */}

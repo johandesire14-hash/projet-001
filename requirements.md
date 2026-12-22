@@ -12,3 +12,12 @@
 - Ne jamais produire de diagnostic rapide, spéculatif ou hors sujet ; vérifier le parcours exact qui échoue et distinguer le chargement initial de la page des onglets ou fonctionnalités secondaires avant toute conclusion.
 - Dans « Cours & Formations », chaque clic sur « Ajouter un cours » doit ouvrir la page existante « Lier Cours & Vidéos à un produit » avant le formulaire de création.
 - La sélection d’un ou plusieurs produits confirme le rattachement du nouveau cours uniquement ; les cours déjà existants des autres produits restent visibles et le nouveau cours apparaît immédiatement sous chaque produit sélectionné.
+
+
+## Page Analytique de l’espace créateur
+
+- L’onglet Analytique expose un bandeau de contrôle avec simulation des états « Données vides (Réel) », « Chargement (Skeleton) », « Erreur réseau » et « Structure graphique — maquette en attente de données ».
+- Les filtres couvrent les périodes 7j, 30j, 90j, 12m, Tout et une plage personnalisée, ainsi que le type d’offre et le produit ; la réinitialisation n’apparaît que lorsqu’un filtre est actif.
+- Les KPI utilisent « — » lorsqu’aucune mesure confirmée n’existe et ne montrent une comparaison temporelle que lorsqu’une période précédente est disponible.
+- Les graphiques, classements produits/catégories, répartitions géographiques et journal utilisent uniquement les ventes confirmées ; les origines absentes sont regroupées sous « Non renseigné ».
+- Le journal des ventes est triable et paginé sans limite visible à 50 lignes. Sur mobile et tablette, les filtres restent accessibles et les lignes du journal deviennent des cartes empilées.
