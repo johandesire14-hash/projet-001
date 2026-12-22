@@ -77,20 +77,19 @@ describe("AccountPortfolioTab withdrawal request", () => {
     });
   });
 
-  it("sends a Wave withdrawal from the account wallet and confirms its reference", async () => {
+  it("sends a Wave withdrawal from the account wallet and confirms it", async () => {
     render(
       <AccountPortfolioTab creatorId="account-user-1" accountHolder="Compte test" currency="XOF" />,
     );
 
     expect(screen.getByText((text) => text.includes("FCFA"))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Demander un retrait/i }));
-    expect(screen.getByRole("heading", { name: "Méthodes de retrait" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Informations de paiement mobile" }),
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Wave/ }));
-    fireEvent.change(screen.getByLabelText("Montant du retrait"), { target: { value: "50000" } });
-    fireEvent.change(screen.getByPlaceholderText("Votre prénom"), { target: { value: "Johan" } });
-    fireEvent.change(screen.getByPlaceholderText("Votre nom"), { target: { value: "Désiré" } });
-    fireEvent.change(screen.getByPlaceholderText("Numéro sans indicatif"), {
+    fireEvent.change(screen.getByLabelText("Montant"), { target: { value: "50000" } });
+    fireEvent.change(screen.getByLabelText("Numéro Mobile Money"), {
       target: { value: "0700000000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
@@ -108,8 +107,7 @@ describe("AccountPortfolioTab withdrawal request", () => {
             }),
           }),
         );
-        expect(screen.getByText("Demande de retrait transmise !")).toBeInTheDocument();
-        expect(screen.getByText(/WDR-2026-TEST01/)).toBeInTheDocument();
+        expect(screen.getByText("Demande confirmée")).toBeInTheDocument();
       },
       { timeout: 3000 },
     );
