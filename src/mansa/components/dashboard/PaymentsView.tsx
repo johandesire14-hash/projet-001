@@ -484,9 +484,8 @@ Document généré électroniquement, faisant foi de bordereau officiel de règl
 
           <button
             onClick={handleOpenWithdrawalDialog}
-            disabled={balance.availableBalance <= 0}
             aria-pressed="false"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00C805] hover:bg-[#00C805] active:scale-95 text-black text-xs font-bold transition-all cursor-pointer shadow-lg shadow-[#00C805]/20 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400 disabled:shadow-none"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00C805] hover:bg-[#00C805] active:scale-95 text-black text-xs font-bold transition-all cursor-pointer shadow-lg shadow-[#00C805]/20"
           >
             <ArrowUpRight className="size-4" />
             <span>Demander un retrait</span>
@@ -942,9 +941,8 @@ Document généré électroniquement, faisant foi de bordereau officiel de règl
               </div>
               <button
                 onClick={handleOpenWithdrawalDialog}
-                disabled={balance.availableBalance <= 0}
                 aria-pressed="false"
-                className="px-4 py-2.5 rounded-xl bg-[#00C805] hover:bg-[#00C805] active:scale-95 text-black text-xs font-bold transition-all shadow-md cursor-pointer flex items-center gap-1.5 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400 disabled:shadow-none"
+                className="px-4 py-2.5 rounded-xl bg-[#00C805] hover:bg-[#00C805] active:scale-95 text-black text-xs font-bold transition-all shadow-md cursor-pointer flex items-center gap-1.5"
               >
                 <ArrowUpRight className="size-4" />
                 <span>Demander un retrait</span>

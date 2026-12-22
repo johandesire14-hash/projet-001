@@ -85,9 +85,8 @@ export const AccountPortfolioTab: React.FC<AccountPortfolioTabProps> = ({
           <button
             type="button"
             onClick={() => setIsWithdrawalOpen(true)}
-            disabled={balance.availableBalance < minAmount}
             aria-pressed="false"
-            className="flex items-center gap-2 rounded-xl bg-[#00C805] px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-[#00C805] active:scale-95 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400 disabled:opacity-100"
+            className="flex items-center gap-2 rounded-xl bg-[#00C805] px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-[#00C805] active:scale-95"
           >
             <ArrowUpRight className="size-4" />
             Demander un retrait

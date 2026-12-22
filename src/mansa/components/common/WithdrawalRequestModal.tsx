@@ -96,9 +96,13 @@ export const WithdrawalRequestModal: React.FC<WithdrawalRequestModalProps> = ({
     setOperator(defaultOperator);
     setAmount("");
     setPhoneNumber("");
-    setError(null);
+    setError(
+      balance.availableBalance < minAmount
+        ? `Votre solde disponible est insuffisant pour effectuer un retrait. Minimum requis : ${formatCurrency(minAmount, activeCurrency)}.`
+        : null,
+    );
     setSuccess(null);
-  }, [defaultOperator, isOpen]);
+  }, [activeCurrency, balance.availableBalance, defaultOperator, isOpen, minAmount]);
 
   const resetForm = () => {
     setOperator(defaultOperator);
