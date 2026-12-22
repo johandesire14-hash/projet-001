@@ -198,14 +198,7 @@ export const WithdrawalRequestModal: React.FC<WithdrawalRequestModalProps> = ({
             <p className="text-sm text-zinc-400">
               Votre demande de retrait Mobile Money a bien été enregistrée.
             </p>
-            <div className="flex w-full flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={resetForm}
-                className="w-full rounded-xl border border-[#222429] bg-[#111214] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#222429]"
-              >
-                Réinitialiser
-              </button>
+            <div className="w-full">
               <button
                 type="button"
                 onClick={() => {
@@ -278,14 +271,7 @@ export const WithdrawalRequestModal: React.FC<WithdrawalRequestModalProps> = ({
               />
             </label>
 
-            <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-              <button
-                type="button"
-                onClick={resetForm}
-                className="w-full rounded-xl border border-[#222429] bg-[#111214] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#222429]"
-              >
-                Réinitialiser
-              </button>
+            <div className="pt-2">
               <button
                 type="submit"
                 className="w-full rounded-xl bg-[#00C805] px-4 py-3 text-sm font-bold text-black transition-colors hover:bg-[#00C805]"
