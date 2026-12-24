@@ -62,9 +62,7 @@ import {
   getWithdrawalHistory,
   isWithdrawalConfigured,
   verifyWithdrawalEligibility,
-  forceClearAllPendingFunds,
   getCreatorKycStatus,
-  saveCreatorKycStatus,
   FINANCIAL_EVENTS,
 } from "../../utils/creatorFinancialEngine";
 
@@ -399,13 +397,12 @@ Document généré électroniquement, faisant foi de bordereau officiel de règl
     );
   };
 
-  // Fast forward clearance (testing / demonstration)
+  // Aucun déblocage client : la maturité financière doit être déterminée par
+  // un backend de confiance, jamais par localStorage.
   const handleClearAllPending = () => {
-    const pendingIds = transactions.map((t) => t.id);
-    forceClearAllPendingFunds(financialScopeKey, pendingIds);
     showFeedback(
-      "info",
-      "Période de compensation terminée : l'ensemble des fonds en attente est désormais disponible pour retrait !",
+      "error",
+      "Le déblocage des fonds est indisponible tant qu’un serveur financier sécurisé n’est pas configuré.",
     );
   };
 
@@ -603,8 +600,8 @@ Document généré électroniquement, faisant foi de bordereau officiel de règl
                 <div className="flex justify-end pt-1">
                   <button
                     onClick={handleClearAllPending}
-                    title="Simuler la fin du délai de 48h pour rendre les fonds disponibles"
-                    className="text-[10px] text-amber-300 hover:text-white underline cursor-pointer"
+                    title="Le déblocage doit être effectué par un serveur de confiance"
+                    className="text-[10px] text-zinc-500 underline cursor-not-allowed"
                   >
                     Libérer maintenant ⚡
                   </button>

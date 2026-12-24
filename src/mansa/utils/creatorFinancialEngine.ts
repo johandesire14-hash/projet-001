@@ -3,12 +3,10 @@ import {
   PayoutMethodConfig,
   PayoutMethodType,
   WithdrawalRequest,
-  WithdrawalStatus,
   CreatorFinancialBalance,
   KycVerificationInfo,
 } from "../types";
 import { FirestoreTransaction } from "../services/dbService";
-import { db, doc, setDoc } from "../services/firebase";
 
 const STORAGE_PAYOUT_METHODS_PREFIX = "mansa_payout_methods_";
 const STORAGE_WITHDRAWALS_PREFIX = "mansa_withdrawals_";
@@ -181,15 +179,11 @@ function getForceClearedTxIds(creatorId: string): string[] {
  * Libère manuellement tous les fonds en attente pour les rendre immédiatement disponibles.
  */
 export function forceClearAllPendingFunds(creatorId: string, txIds: string[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    const current = getForceClearedTxIds(creatorId);
-    const merged = Array.from(new Set([...current, ...txIds]));
-    localStorage.setItem(`${STORAGE_CLEARED_TXS_PREFIX}${creatorId}`, JSON.stringify(merged));
-    window.dispatchEvent(new CustomEvent(FINANCIAL_EVENTS.BALANCE_CHANGED));
-  } catch (e) {
-    console.error(e);
-  }
+  void creatorId;
+  void txIds;
+  // Aucun déblocage client ou mode de démonstration ne doit modifier la
+  // disponibilité financière. Cette opération attend un backend de confiance.
+  console.warn("Financial clearance is unavailable until a trusted server route exists.");
 }
 
 /**
@@ -322,128 +316,37 @@ export function createWithdrawalRequest(params: {
   request?: WithdrawalRequest;
   error?: string;
 } {
-  const { creatorId, amount, currency = "FCFA", payoutMethodId, payoutMethod } = params;
-  const methods = getSavedPayoutMethods(creatorId);
-  const method = payoutMethod ?? methods.find((m) => m.id === payoutMethodId);
-
-  if (!method) {
-    return {
-      success: false,
-      error:
-        "Moyen de retrait introuvable ou non sélectionné. Veuillez configurer votre compte de retrait.",
-    };
-  }
-
-  const refNumber = `WDR-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-  const newRequest: WithdrawalRequest = {
-    id: `wdr-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-    creatorId,
-    amount,
-    currency,
-    fee: 0, // Frais de retrait pris en charge par afhub/Mansa
-    netAmount: amount,
-    payoutMethodId: method.id,
-    payoutMethodType: method.type,
-    payoutMethodLabel: `${method.label} (${method.accountIdentifier})`,
-    destinationDetails: `${method.label} · ${method.accountHolder} · ${method.accountIdentifier}`,
-    accountHolder: method.accountHolder,
-    status: "processing", // Passe immédiatement en traitement pour une expérience fluide
-    requestedAt: new Date().toISOString(),
-    referenceNumber: refNumber,
+  void params;
+  // Aucun endpoint serveur vérifié n'existe pour cette opération. Ne créez
+  // jamais un retrait dans localStorage et ne tentez pas une écriture Firestore
+  // depuis le navigateur : cela donnerait un faux succès financier.
+  return {
+    success: false,
+    error: "Les retraits sont temporairement indisponibles : aucun serveur sécurisé n’est configuré.",
   };
-
-  try {
-    const current = getWithdrawalHistory(creatorId);
-    const updated = [newRequest, ...current];
-    localStorage.setItem(`${STORAGE_WITHDRAWALS_PREFIX}${creatorId}`, JSON.stringify(updated));
-    window.dispatchEvent(
-      new CustomEvent(FINANCIAL_EVENTS.WITHDRAWAL_CREATED, { detail: newRequest }),
-    );
-    window.dispatchEvent(new CustomEvent(FINANCIAL_EVENTS.BALANCE_CHANGED));
-
-    // 1. Synchronisation backend sécurisée côté serveur (Section 5 & 7)
-    if (typeof fetch !== "undefined") {
-      fetch("/api/financial/request-withdrawal", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          creatorId,
-          amount,
-          currency,
-          payoutMethod: method,
-        }),
-      }).catch((err) => console.warn("Notice: Server financial sync:", err));
-    }
-
-    // 2. Persistance Firestore sécurisée (règles withdrawals)
-    try {
-      const docRef = doc(db, "withdrawals", newRequest.id);
-      setDoc(docRef, newRequest).catch((e) =>
-        console.warn("Notice: Firestore withdrawal sync:", e),
-      );
-    } catch (e) {}
-
-    return {
-      success: true,
-      request: newRequest,
-    };
-  } catch (e: any) {
-    console.error("Withdrawal request creation failed:", e);
-    return {
-      success: false,
-      error: "Impossible d’enregistrer la demande de retrait. Réessayez.",
-    };
-  }
 }
 
 /**
  * Met à jour le statut d'un retrait (ex: passage à 'completed' ou 'rejected')
  */
 export function markWithdrawalCompleted(creatorId: string, withdrawalId: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    const current = getWithdrawalHistory(creatorId);
-    const updated = current.map((w) =>
-      w.id === withdrawalId
-        ? {
-            ...w,
-            status: "completed" as WithdrawalStatus,
-            processedAt: new Date().toISOString(),
-          }
-        : w,
-    );
-    localStorage.setItem(`${STORAGE_WITHDRAWALS_PREFIX}${creatorId}`, JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent(FINANCIAL_EVENTS.BALANCE_CHANGED));
-  } catch (e) {
-    console.error(e);
-  }
+  void creatorId;
+  void withdrawalId;
+  console.warn("Financial withdrawal completion requires a trusted server.");
 }
 
 /**
  * Gestion du statut KYC
  */
 export function getCreatorKycStatus(creatorId: string): KycVerificationInfo {
-  if (typeof window === "undefined") return { status: "not_required" };
-  try {
-    const raw = localStorage.getItem(`${STORAGE_KYC_PREFIX}${creatorId}`);
-    if (raw) return JSON.parse(raw);
-    return {
-      status: "verified",
-      documentType: "cni",
-      documentNumber: "CI-0994-8821",
-      verifiedAt: new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString(),
-    };
-  } catch (e) {
-    return { status: "not_required" };
-  }
+  void creatorId;
+  // Une valeur locale ne peut jamais prouver une décision KYC. Le statut
+  // effectif doit venir d'une lecture serveur contrôlée.
+  return { status: "not_required" };
 }
 
 export function saveCreatorKycStatus(creatorId: string, info: KycVerificationInfo): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(`${STORAGE_KYC_PREFIX}${creatorId}`, JSON.stringify(info));
-    window.dispatchEvent(new CustomEvent(FINANCIAL_EVENTS.KYC_CHANGED, { detail: info }));
-  } catch (e) {
-    console.error(e);
-  }
+  void creatorId;
+  void info;
+  console.warn("KYC decisions must be recorded by an authorized server reviewer.");
 }

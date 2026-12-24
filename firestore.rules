@@ -386,19 +386,17 @@ service cloud.firestore {
         && request.resource.data.get('notes', '') is string
         && request.resource.data.get('notes', '').size() <= 2000
         && request.resource.data.get('submittedAt', '') is string;
-      allow update: if (signedIn()
-          && request.auth.uid == uid
-          && request.resource.data.get('userId', '') == uid
-          && request.resource.data.get('status', '') == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'documentType', 'documentNumber', 'notes', 'submittedAt'
-          ]))
-        || (isKycReviewer()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'reviewerId', 'reviewedAt', 'reviewerNotes'
-          ])
-          && request.resource.data.get('status', '') in ['pending', 'verified', 'rejected']
-          && request.resource.data.get('reviewerId', '') == request.auth.uid);
+      // Le propriétaire peut uniquement corriger une demande encore pending.
+      // Les décisions reviewer sont bloquées tant qu'une route serveur de
+      // confiance n'est pas disponible; aucun navigateur ne peut donc écrire
+      // verified ou rejected directement dans Firestore.
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.get('userId', '') == uid
+        && request.resource.data.get('status', '') == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'documentType', 'documentNumber', 'notes', 'submittedAt'
+        ]);
       allow delete: if false;
     }
 
@@ -461,27 +459,14 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // Demandes historiques de retrait. Un créateur peut demander un retrait,
-    // mais seul le backend/finance peut faire évoluer son état de traitement.
+    // Demandes historiques de retrait. Aucun client Firebase ne peut créer ou
+    // modifier une demande : aucune route serveur de retrait vérifiée n'est
+    // disponible dans ce dépôt. Les écritures devront passer par un backend de
+    // confiance qui sera ajouté séparément.
     match /withdrawals/{withdrawalId} {
       allow get, list: if isFinanceStaff()
         || (signedIn() && resource.data.get('creatorId', '') == request.auth.uid);
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly([
-          'id', 'creatorId', 'amount', 'currency', 'fee', 'netAmount',
-          'payoutMethodId', 'payoutMethodType', 'payoutMethodLabel',
-          'destinationDetails', 'accountHolder', 'status', 'requestedAt', 'referenceNumber'
-        ])
-        && request.resource.data.get('id', '') == withdrawalId
-        && request.resource.data.get('creatorId', '') == request.auth.uid
-        && request.resource.data.get('amount', 0) is number
-        && request.resource.data.amount > 0
-        && request.resource.data.get('status', '') == 'processing';
-      allow update: if isFinanceStaff()
-        && request.resource.data.get('creatorId', '') == resource.data.get('creatorId', '')
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'status', 'processedAt', 'reviewerId', 'reviewerNotes', 'referenceNumber'
-        ]);
+      allow create, update: if false;
       allow delete: if false;
     }
 

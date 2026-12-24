@@ -5,6 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { handleTelegramRequest } from "./mansa/server/telegramBot";
 import { handleDiscordRequest } from "./mansa/server/discordBot";
 import { handlePaymentRequest } from "./mansa/server/paymentSandbox";
+import { handleInternalUsersRequest } from "./server/internalUsersApi";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -106,6 +107,8 @@ export default {
       if (telegramResponse) return telegramResponse;
       const discordResponse = await handleDiscordRequest(request);
       if (discordResponse) return discordResponse;
+      const internalUsersResponse = await handleInternalUsersRequest(request);
+      if (internalUsersResponse) return internalUsersResponse;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

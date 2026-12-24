@@ -51,6 +51,10 @@ export interface PayoutRequest {
 
 const HOLD_PERIOD_MS = 48 * 60 * 60 * 1000;
 
+function requireTrustedFinancialServer(): never {
+  throw new Error("FINANCIAL_SERVER_REQUIRED");
+}
+
 function availableFromEntries(entries: LedgerEntry[], now = Date.now()) {
   return entries.reduce((total, entry) => {
     const mature = entry.type !== "vente_confirmee" || !entry.availableAt || new Date(entry.availableAt).getTime() <= now;
@@ -72,6 +76,8 @@ export async function recordConfirmedSale(input: {
   currency: string;
   invoiceId: string;
 }) {
+  void input;
+  requireTrustedFinancialServer();
   const now = new Date();
   const entry: LedgerEntry = {
     creatorId: input.creatorId,
@@ -112,6 +118,8 @@ export async function requestCreatorWithdrawal(input: {
   kycStatus: "verified" | "pending" | "rejected" | "not_required";
   idempotencyKey: string;
 }) {
+  void input;
+  requireTrustedFinancialServer();
   if (!input.idempotencyKey) throw new Error("IDEMPOTENCY_KEY_REQUIRED");
   if (!Number.isFinite(input.amount) || input.amount <= 0) throw new Error("INVALID_WITHDRAWAL_AMOUNT");
 
@@ -169,6 +177,8 @@ export async function requestCreatorWithdrawal(input: {
 }
 
 export async function markWithdrawalCompleted(input: { payoutId: string; transferReference: string }) {
+  void input;
+  requireTrustedFinancialServer();
   if (!input.transferReference.trim()) throw new Error("TRANSFER_REFERENCE_REQUIRED");
   const payoutRef = doc(db, "payouts", input.payoutId);
   return runTransaction(db, async (transaction) => {
@@ -185,6 +195,8 @@ export async function markWithdrawalCompleted(input: { payoutId: string; transfe
 }
 
 export async function markWithdrawalFailed(input: { payoutId: string; reason: string }) {
+  void input;
+  requireTrustedFinancialServer();
   const payoutRef = doc(db, "payouts", input.payoutId);
   return runTransaction(db, async (transaction) => {
     const payoutSnap = await transaction.get(payoutRef);
@@ -210,6 +222,8 @@ export async function getCreatorAvailableBalance(creatorId: string) {
 // Limite de trésorerie : Wave/KPay ne financent pas directement un virement bancaire.
 // Mansa doit d'abord transférer manuellement les fonds vers sa banque d'entreprise.
 export async function updateMansaBankTreasury(bankAvailableBalance: number) {
+  void bankAvailableBalance;
+  requireTrustedFinancialServer();
   if (!Number.isFinite(bankAvailableBalance) || bankAvailableBalance < 0) throw new Error("INVALID_TREASURY_BALANCE");
   await runTransaction(db, async (transaction) => {
     transaction.set(doc(db, "treasury_accounts", "mansa"), { bankAvailableBalance, updatedAt: new Date().toISOString() }, { merge: true });

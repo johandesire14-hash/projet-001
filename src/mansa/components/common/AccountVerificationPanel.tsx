@@ -53,7 +53,6 @@ export const AccountVerificationPanel: React.FC<Props> = ({ userId }) => {
         await addDoc(collection(db, "auditLogs"), { actorId: userId, action: "kyc_submitted", targetId: userId, createdAt: now });
       }
       await updateUserProfile(userId, { kycStatus: "pending", kycDocumentType: documentType, kycDocumentNumber: documentNumber.trim(), kycNotes: notes.trim(), kycSubmittedAt: now } as any);
-      localStorage.setItem(`mansa_kyc_${userId}`, JSON.stringify({ ...payload }));
       setStatus("pending");
       setFeedback("Votre demande de vérification a été envoyée.");
     } catch (error: any) {
