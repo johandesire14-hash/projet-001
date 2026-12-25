@@ -62,7 +62,7 @@ Toutes les valeurs sont à ressaisir dans le nouvel environnement. Elles ne sont
 | `MANSA_SECRET_KEY` | Clé de signature interne Mansa | Configuration interne du projet |
 | `MANSA_LIVE_API_KEY` | Clé d'API « live » Mansa | Configuration interne du projet |
 | `MANSA_APPS` | Liste des applications Mansa autorisées | Configuration interne du projet |
-| `AFHUB_INTERNAL_PUBLIC_KEYS` | Clés publiques internes Afhub (API interne signée en lecture seule) | Configuration interne du projet |
+| `AFHUB_INTERNAL_PUBLIC_KEYS` | Clés publiques des applications internes autorisées, indexées par identifiant de clé. Pour la rubrique Utilisateurs de Mansa : `{"mansa-moderation": "<clé publique PEM du serveur Mansa>"}`. La clé publique peut être enregistrée dans la configuration, mais la clé privée correspondante reste uniquement côté serveur Mansa et ne doit jamais figurer ici ni dans GitHub | Générée côté Mansa ; configuration interne du projet Afhub |
 | `KPAY_WEBHOOK_SECRET` | Secret de signature des webhooks de paiement KPay | Tableau de bord KPay |
 | `DISCORD_BOT_TOKEN` | Jeton du bot Discord Afhub | Portail développeur Discord |
 | `DISCORD_GUILD_ID` | Identifiant du serveur Discord | Portail développeur Discord |
@@ -94,6 +94,7 @@ Variables fournies automatiquement par l'environnement Manus : `PORT`, `NODE_ENV
 
 - **Afhub (ce projet)** : React + TanStack Start + Vite, rendu côté serveur conservé à l'import. Routes dans `src/routes/` (accueil, login, onboarding, profil public, affiliation, pages légales, documentation, aperçu affiliés). Adaptateurs Supabase dans `src/integrations/supabase/`, Firebase/Firestore conservés tels qu'importés. Migrations Supabase versionnées dans `supabase/migrations/` (messagerie privée, abonnements prépayés SASPay). Schéma Drizzle présent dans `drizzle/` pour l'historique de modélisation.
 - **Mansa Hub — Modération (`mansamoder1`)** : application interne séparée (React/Vite/Tailwind, serveur Express/tRPC, sa propre base MySQL pour les comptes opérateurs). Elle lit Afhub **en lecture seule**, uniquement côté serveur, avec la clé publique Supabase, sur une liste fixe de tables autorisées (`offers`, `communities`, `profiles`, `payments`, `private_messages`). Aucune écriture Afhub depuis la modération à ce stade.
+- **Canal interne Utilisateurs (lecture seule)** : le serveur Mansa appelle `GET /api/internal/v1/users` sur Afhub avec une signature Ed25519, un horodatage et un nonce anti-rejeu. Afhub vérifie la clé publique enregistrée dans `AFHUB_INTERNAL_PUBLIC_KEYS`, puis exige un opérateur actif dans `MANSA_STAFF_REGISTRY` avec uniquement la permission `users.read` pour cette étape. La réponse contient les vrais profils clients avec recherche et pagination côté serveur. Le navigateur Mansa n'appelle jamais Afhub directement et n'a aucun accès aux bases Afhub. Les routes de suspension/réactivation existent côté Afhub sous la permission séparée `users.manage`, mais Mansa ne les expose pas et ne doit pas les appeler pendant cette étape.
 - **Séparation des comptes** : les clients Afhub vivent dans Supabase Auth + `profiles`. Le personnel Mansa vit dans `user_roles` et dans la base propre de l'application de modération. Les deux mondes ne se mélangent jamais : pas de création de client pour un opérateur, pas de rôle personnel pour un client.
 
 ## 6. Ce qui fonctionne actuellement
@@ -104,12 +105,14 @@ Variables fournies automatiquement par l'environnement Manus : `PORT`, `NODE_ENV
 - Table `user_roles` créée dans Supabase (script versionné : `CREER-LISTE-ROLES.sql`).
 - Fusion GitHub réalisée : les adaptations faites dans Manus sont poussées dans ce dépôt (dernier commit de fusion `87ee30e`). Aucune clé réelle n'est commitée.
 - Tests Vitest présents (`pnpm test`), compilation Vite fonctionnelle.
+- API interne `GET /api/internal/v1/users` présente et testée (`src/server/internalUsersApi.ts`, `src/server/internalUsersApi.test.ts`) : signature Ed25519, anti-rejeu, refus sans permission `users.manage` pour les écritures, lecture seule avec `users.read`. Côté Mansa, la rubrique Utilisateurs est branchée sur cette API en lecture seule (recherche serveur, pagination, détail), sans bouton d'écriture.
 
 ## 7. Ce qui reste à terminer
 
 - Inscrire le compte du propriétaire comme administrateur dans `user_roles` (une ligne à ajouter, sur décision du propriétaire).
 - Test complet de bout en bout : créer une fausse offre de test → la traiter via la modération → vérifier sa disparition sur le site principal. Ce test n'a pas encore été fait.
 - Branchement des écrans de modération aux vraies données Afhub : fait côté lecture seule dans `mansamoder1` (voir son guide). Les actions d'écriture de modération (supprimer un contenu, bannir un utilisateur) ne sont **pas** encore branchées et exigeront une décision explicite du propriétaire, avec la clé `service_role` côté serveur uniquement.
+- **Configuration du canal interne à finaliser dans les environnements** : côté Afhub, enregistrer la clé publique Mansa dans `AFHUB_INTERNAL_PUBLIC_KEYS` et l'opérateur réel actif avec uniquement `users.read` dans `MANSA_STAFF_REGISTRY` ; côté Mansa, saisir `AFHUB_INTERNAL_BASE_URL`, `AFHUB_INTERNAL_KEY_ID`, `AFHUB_INTERNAL_PRIVATE_KEY` et `AFHUB_INTERNAL_OPERATOR_ID`. Tant que ce n'est pas fait, l'API Afhub répond `401 Clé interne inconnue` et Mansa affiche « canal non configuré », sans aucune donnée fictive.
 - Vérification des pages connectées avec un compte réel (aucune session réelle disponible dans l'environnement de développement).
 - Pages « Affiliés » (tableaux de bord entreprise et personnel) : voir `TODO.md` et `TASK_BILANS.md` du dépôt pour le détail des tâches restantes.
 
