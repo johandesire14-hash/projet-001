@@ -106,13 +106,14 @@ Variables fournies automatiquement par l'environnement Manus : `PORT`, `NODE_ENV
 - Fusion GitHub réalisée : les adaptations faites dans Manus sont poussées dans ce dépôt (dernier commit de fusion `87ee30e`). Aucune clé réelle n'est commitée.
 - Tests Vitest présents (`pnpm test`), compilation Vite fonctionnelle.
 - API interne `GET /api/internal/v1/users` présente et testée (`src/server/internalUsersApi.ts`, `src/server/internalUsersApi.test.ts`) : signature Ed25519, anti-rejeu, refus sans permission `users.manage` pour les écritures, lecture seule avec `users.read`. Côté Mansa, la rubrique Utilisateurs est branchée sur cette API en lecture seule (recherche serveur, pagination, détail), sans bouton d'écriture.
+- **Canal interne configuré et validé en réel (2026-12-25)** : `AFHUB_INTERNAL_PUBLIC_KEYS` (clé publique Mansa) et `MANSA_STAFF_REGISTRY` (opérateur `mansa-moderation-admin`, rôle `agent`, actif, `users.read` uniquement) sont enregistrés côté Afhub via le formulaire sécurisé. Le test signé réel depuis Mansa a lu 6 vrais profils clients avec pagination et recherche ; refus vérifiés : `401` sans signature, `403` opérateur inconnu, `409` rejeu de nonce. Aucun compte client n'a été modifié, suspendu ni supprimé.
 
 ## 7. Ce qui reste à terminer
 
 - Inscrire le compte du propriétaire comme administrateur dans `user_roles` (une ligne à ajouter, sur décision du propriétaire).
-- Test complet de bout en bout : créer une fausse offre de test → la traiter via la modération → vérifier sa disparition sur le site principal. Ce test n'a pas encore été fait.
+- Test complet de bout en bout : créer une fausse offre de test → la traiter via la modération → vérifier sa disparition sur le site principal. Ce pas encore fait.
 - Branchement des écrans de modération aux vraies données Afhub : fait côté lecture seule dans `mansamoder1` (voir son guide). Les actions d'écriture de modération (supprimer un contenu, bannir un utilisateur) ne sont **pas** encore branchées et exigeront une décision explicite du propriétaire, avec la clé `service_role` côté serveur uniquement.
-- **Configuration du canal interne à finaliser dans les environnements** : côté Afhub, enregistrer la clé publique Mansa dans `AFHUB_INTERNAL_PUBLIC_KEYS` et l'opérateur réel actif avec uniquement `users.read` dans `MANSA_STAFF_REGISTRY` ; côté Mansa, saisir `AFHUB_INTERNAL_BASE_URL`, `AFHUB_INTERNAL_KEY_ID`, `AFHUB_INTERNAL_PRIVATE_KEY` et `AFHUB_INTERNAL_OPERATOR_ID`. Tant que ce n'est pas fait, l'API Afhub répond `401 Clé interne inconnue` et Mansa affiche « canal non configuré », sans aucune donnée fictive.
+- **Reconfiguration du canal interne lors d'une reprise** : ressaisir dans les nouveaux environnements les quatre secrets `AFHUB_INTERNAL_*` côté Mansa, la clé publique dans `AFHUB_INTERNAL_PUBLIC_KEYS` et l'opérateur actif `users.read` uniquement dans `MANSA_STAFF_REGISTRY` côté Afhub. Sans cette configuration, l'API Afhub répond `401` et Mansa affiche « canal non configuré », sans aucune donnée fictive.
 - Vérification des pages connectées avec un compte réel (aucune session réelle disponible dans l'environnement de développement).
 - Pages « Affiliés » (tableaux de bord entreprise et personnel) : voir `TODO.md` et `TASK_BILANS.md` du dépôt pour le détail des tâches restantes.
 
