@@ -19,6 +19,7 @@ export type StaffPermission =
   | "staff.manage"
   | "users.read"
   | "users.manage"
+  | "payments.read"
   | "content.moderate";
 
 export interface StaffMember {
@@ -44,6 +45,7 @@ export const ALL_STAFF_PERMISSIONS: StaffPermission[] = [
   "staff.manage",
   "users.read",
   "users.manage",
+  "payments.read",
   "content.moderate",
 ];
 
