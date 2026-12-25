@@ -31,3 +31,8 @@ Les filtres, les cartes, le contenu des cours et le reste de la charte n’ont p
 La sélection du produit s’affiche désormais à chaque ajout de cours et le cours est enregistré sous le ou les produits choisis ; changements non envoyés en ligne.
 Le reste du design et les autres applications n’ont pas été touchés.
 `npm run build` a réussi.
+
+## Bilan — 25 décembre 2026
+L’API interne Afhub accepte désormais la lecture et la gestion sécurisées des comptes par opérateur ; changements prêts à être envoyés sur GitHub.
+Les bases, les comptes clients, les clés et les autres fonctionnalités n’ont pas été touchés.
+Les tests ciblés et le build seront vérifiés avant le push.

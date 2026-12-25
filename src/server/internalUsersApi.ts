@@ -81,7 +81,7 @@ function readOperatorGrant(operatorId: string): OperatorGrant | null {
   return grants[operatorId] ?? null;
 }
 
-function verifyInternalRequest(request: Request, url: URL, body: string) {
+function verifyInternalRequest(request: Request, url: URL, body: string, requiredPermission: string) {
   const keyId = request.headers.get("x-internal-key-id");
   const timestamp = request.headers.get("x-internal-timestamp");
   const nonce = request.headers.get("x-internal-nonce");
@@ -115,7 +115,7 @@ function verifyInternalRequest(request: Request, url: URL, body: string) {
   consumedNonces.set(nonceKey, now + NONCE_TTL_MS);
   const grant = readOperatorGrant(operatorId);
   if (!grant || grant.status !== "active") return { error: "Opérateur non autorisé.", status: 403 };
-  if (!grant.permissions?.includes("users.read")) return { error: "Permission insuffisante.", status: 403 };
+  if (!grant.permissions?.includes(requiredPermission)) return { error: "Permission insuffisante.", status: 403 };
   return { operatorId };
 }
 
@@ -189,13 +189,52 @@ async function listUsers(url: URL) {
   return json({ items: pagedItems, page, pageSize: perPage, total, hasMore: query ? page * perPage < total : users.length === perPage });
 }
 
+const SUSPEND_BAN_DURATION = "876000h"; // ~100 years: suspension until an operator reactivates.
+const USER_ID_PATTERN = /^[0-9a-fA-F-]{36}$/;
+
+async function setUserSuspension(userId: string, suspended: boolean, reason: string) {
+  const result = await supabaseAdmin.auth.admin.updateUserById(userId, {
+    ban_duration: suspended ? SUSPEND_BAN_DURATION : "none",
+  });
+  if (result.error || !result.data?.user) {
+    const notFound = /not found|missing/i.test(result.error?.message ?? "");
+    return json({ error: notFound ? "Utilisateur Afhub introuvable." : "Mise à jour du compte Afhub indisponible." }, notFound ? 404 : 502);
+  }
+  // Operational trail without personal payloads.
+  console.info("[internal-api] account status changed", { userId, suspended, reasonLength: reason.length });
+  return json({ id: userId, status: suspended ? "Suspendu" : "Actif" });
+}
+
+function readReason(body: string): string | null {
+  try {
+    const parsed = JSON.parse(body) as { reason?: unknown };
+    const reason = typeof parsed.reason === "string" ? parsed.reason.trim() : "";
+    return reason.length >= 3 && reason.length <= 500 ? reason : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function handleInternalUsersRequest(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/internal/v1/users")) return null;
-  if (request.method !== "GET") return json({ error: "Méthode non autorisée." }, 405, { allow: "GET" });
-  const body = "";
-  const auth = verifyInternalRequest(request, url, body);
+
+  const actionMatch = /^\/api\/internal\/v1\/users\/([^/]+)\/(suspend|reactivate)$/.exec(url.pathname);
+  if (url.pathname !== "/api/internal/v1/users" && !actionMatch) return json({ error: "Ressource introuvable." }, 404);
+  const method = actionMatch ? "POST" : "GET";
+  if (request.method !== method) return json({ error: "Méthode non autorisée." }, 405, { allow: method });
+
+  const body = method === "POST" ? await request.text() : "";
+  if (body.length > 2048) return json({ error: "Requête trop volumineuse." }, 413);
+  const auth = verifyInternalRequest(request, url, body, actionMatch ? "users.manage" : "users.read");
   if ("error" in auth) return json({ error: auth.error }, auth.status);
-  if (url.pathname !== "/api/internal/v1/users") return json({ error: "Ressource introuvable." }, 404);
-  return listUsers(url);
+
+  if (!actionMatch) return listUsers(url);
+
+  const userId = decodeURIComponent(actionMatch[1]);
+  if (!USER_ID_PATTERN.test(userId)) return json({ error: "Identifiant utilisateur invalide." }, 400);
+  if (!(request.headers.get("content-type") ?? "").includes("application/json")) return json({ error: "Content-Type application/json requis." }, 415);
+  const reason = readReason(body);
+  if (!reason) return json({ error: "Motif requis (3 à 500 caractères)." }, 400);
+  return setUserSuspension(userId, actionMatch[2] === "suspend", reason);
 }
