@@ -1,14 +1,10 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { supabaseAdmin } from "../integrations/supabase/client.server";
+import { getStaffMember, hasStaffPermission, type StaffPermission } from "./staffRegistry";
 
 const CLOCK_SKEW_SECONDS = 300;
 const NONCE_TTL_MS = CLOCK_SKEW_SECONDS * 2 * 1000;
 const consumedNonces = new Map<string, number>();
-
-type OperatorGrant = {
-  status?: "active" | "suspended" | "revoked";
-  permissions?: string[];
-};
 
 type UserListItem = {
   id: string;
@@ -76,12 +72,7 @@ function cleanupNonces(now: number) {
   }
 }
 
-function readOperatorGrant(operatorId: string): OperatorGrant | null {
-  const grants = envJson<Record<string, OperatorGrant>>("AFHUB_INTERNAL_OPERATOR_GRANTS", {});
-  return grants[operatorId] ?? null;
-}
-
-function verifyInternalRequest(request: Request, url: URL, body: string, requiredPermission: string) {
+function verifyInternalRequest(request: Request, url: URL, body: string, requiredPermission: StaffPermission) {
   const keyId = request.headers.get("x-internal-key-id");
   const timestamp = request.headers.get("x-internal-timestamp");
   const nonce = request.headers.get("x-internal-nonce");
@@ -113,9 +104,11 @@ function verifyInternalRequest(request: Request, url: URL, body: string, require
   if (!valid) return { error: "Signature interne invalide.", status: 401 };
 
   consumedNonces.set(nonceKey, now + NONCE_TTL_MS);
-  const grant = readOperatorGrant(operatorId);
-  if (!grant || grant.status !== "active") return { error: "Opérateur non autorisé.", status: 403 };
-  if (!grant.permissions?.includes(requiredPermission)) return { error: "Permission insuffisante.", status: 403 };
+  // Séparation stricte : seul un membre du registre du personnel Mansa peut
+  // agir ici. Un compte client Afhub n'est jamais reconnu comme opérateur.
+  const staff = getStaffMember(operatorId);
+  if (!staff || staff.status !== "active") return { error: "Opérateur non autorisé.", status: 403 };
+  if (!hasStaffPermission(staff, requiredPermission)) return { error: "Permission insuffisante.", status: 403 };
   return { operatorId };
 }
 

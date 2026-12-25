@@ -6,6 +6,7 @@ import { handleTelegramRequest } from "./mansa/server/telegramBot";
 import { handleDiscordRequest } from "./mansa/server/discordBot";
 import { handlePaymentRequest } from "./mansa/server/paymentSandbox";
 import { handleInternalUsersRequest } from "./server/internalUsersApi";
+import { handleStaffRequest } from "./server/staffApi";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -107,6 +108,8 @@ export default {
       if (telegramResponse) return telegramResponse;
       const discordResponse = await handleDiscordRequest(request);
       if (discordResponse) return discordResponse;
+      const staffResponse = await handleStaffRequest(request);
+      if (staffResponse) return staffResponse;
       const internalUsersResponse = await handleInternalUsersRequest(request);
       if (internalUsersResponse) return internalUsersResponse;
       const handler = await getServerEntry();

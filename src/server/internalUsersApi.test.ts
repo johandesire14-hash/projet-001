@@ -13,10 +13,26 @@ vi.mock("../integrations/supabase/client.server", () => ({
 }));
 
 import { handleInternalUsersRequest } from "./internalUsersApi";
+import type { StaffMember } from "./staffRegistry";
 
 const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const keyId = "test-key";
 const operatorId = "operator-test";
+
+function staffRegistry(overrides: Partial<StaffMember> = {}): string {
+  const member: StaffMember = {
+    operatorId,
+    email: "operator@test.invalid",
+    displayName: "Opérateur de test",
+    role: "admin",
+    permissions: ["users.read"],
+    status: "active",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    ...overrides,
+  };
+  return JSON.stringify([member]);
+}
 
 function request(nonce: string = crypto.randomUUID(), method = "GET", query = "page=1&pageSize=25", path = "/api/internal/v1/users", body = "") {
   const url = new URL(`https://afhub.test${path}${query ? `?${query}` : ""}`);
@@ -32,10 +48,10 @@ const accountPath = "/api/internal/v1/users/11111111-2222-3333-4444-555555555555
 describe("API interne Afhub users read-only", () => {
   beforeEach(() => {
     process.env.AFHUB_INTERNAL_PUBLIC_KEYS = JSON.stringify({ [keyId]: publicKey.export({ type: "spki", format: "pem" }) });
-    process.env.AFHUB_INTERNAL_OPERATOR_GRANTS = JSON.stringify({ [operatorId]: { status: "active", permissions: ["users.read"] } });
+    process.env.MANSA_STAFF_REGISTRY = staffRegistry();
     updateUserById.mockClear();
   });
-  afterEach(() => { delete process.env.AFHUB_INTERNAL_PUBLIC_KEYS; delete process.env.AFHUB_INTERNAL_OPERATOR_GRANTS; });
+  afterEach(() => { delete process.env.AFHUB_INTERNAL_PUBLIC_KEYS; delete process.env.MANSA_STAFF_REGISTRY; });
 
   it("accepte une signature valide et retourne les données synthétiques", async () => {
     const response = await handleInternalUsersRequest(request("valid-nonce"));
@@ -53,14 +69,14 @@ describe("API interne Afhub users read-only", () => {
     const unknown = request("unknown-operator");
     unknown.headers.set("X-Operator-Id", "unknown");
     expect((await handleInternalUsersRequest(unknown))?.status).toBe(403);
-    process.env.AFHUB_INTERNAL_OPERATOR_GRANTS = JSON.stringify({ [operatorId]: { status: "active", permissions: [] } });
+    process.env.MANSA_STAFF_REGISTRY = staffRegistry({ permissions: [] });
     expect((await handleInternalUsersRequest(request("no-permission")))?.status).toBe(403);
   });
 
   it("refuse un opérateur suspendu et un rejeu de nonce", async () => {
-    process.env.AFHUB_INTERNAL_OPERATOR_GRANTS = JSON.stringify({ [operatorId]: { status: "suspended", permissions: ["users.read"] } });
+    process.env.MANSA_STAFF_REGISTRY = staffRegistry({ status: "suspended" });
     expect((await handleInternalUsersRequest(request("suspended")))?.status).toBe(403);
-    process.env.AFHUB_INTERNAL_OPERATOR_GRANTS = JSON.stringify({ [operatorId]: { status: "active", permissions: ["users.read"] } });
+    process.env.MANSA_STAFF_REGISTRY = staffRegistry();
     const first = request("replayed");
     expect((await handleInternalUsersRequest(first))?.status).toBe(200);
     expect((await handleInternalUsersRequest(request("replayed")))?.status).toBe(409);
@@ -77,7 +93,7 @@ describe("API interne Afhub users read-only", () => {
   });
 
   it("suspend puis réactive un compte avec users.manage", async () => {
-    process.env.AFHUB_INTERNAL_OPERATOR_GRANTS = JSON.stringify({ [operatorId]: { status: "active", permissions: ["users.read", "users.manage"] } });
+    process.env.MANSA_STAFF_REGISTRY = staffRegistry({ permissions: ["users.read", "users.manage"] });
     const suspend = await handleInternalUsersRequest(request("suspend", "POST", "", accountPath, JSON.stringify({ reason: "Test synthétique" })));
     expect(suspend?.status).toBe(200);
     expect((await suspend?.json()).status).toBe("Suspendu");
@@ -88,7 +104,7 @@ describe("API interne Afhub users read-only", () => {
   });
 
   it("exige un motif, un identifiant valide et refuse le rejeu d’une action", async () => {
-    process.env.AFHUB_INTERNAL_OPERATOR_GRANTS = JSON.stringify({ [operatorId]: { status: "active", permissions: ["users.read", "users.manage"] } });
+    process.env.MANSA_STAFF_REGISTRY = staffRegistry({ permissions: ["users.read", "users.manage"] });
     expect((await handleInternalUsersRequest(request("no-reason", "POST", "", accountPath, JSON.stringify({ reason: "x" }))))?.status).toBe(400);
     expect((await handleInternalUsersRequest(request("bad-id", "POST", "", "/api/internal/v1/users/not-an-id/suspend", JSON.stringify({ reason: "Motif valide" }))))?.status).toBe(400);
     const body = JSON.stringify({ reason: "Motif valide" });
